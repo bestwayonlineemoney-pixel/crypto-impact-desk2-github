@@ -1,0 +1,3241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060914" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Crypto Impact Desk v2 — Binance · All Exchanges · Coinbase Intelligence</title>
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    :root {
+      --bg: #060913;
+      --surface: #0c1222;
+      --card: rgba(14, 20, 37, 0.95);
+      --border: rgba(148, 163, 184, 0.15);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --up: #10b981;
+      --down: #f43f5e;
+      --coral: #fb6f66;
+      --gold: #f59e0b;
+      --binance: #f3ba2f;
+      --coinbase: #3b82f6;
+      --cyan: #06b6d4;
+      --violet: #8b5cf6;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background:
+        radial-gradient(circle at 86% 0%, rgba(16, 185, 129, 0.08), transparent 40%),
+        radial-gradient(circle at 12% 4%, rgba(59, 130, 246, 0.12), transparent 44%),
+        var(--bg);
+      color: var(--text); font-family: var(--sans); min-height: 100vh;
+      padding-top: env(safe-area-inset-top); padding-bottom: calc(44px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 90;
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(6, 9, 19, 0.93); border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-in {
+      max-width: 1320px; margin: 0 auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--up); box-shadow: 0 0 12px var(--up); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .btitle { font-size: 14.5px; font-weight: 800; letter-spacing: 0.45px; }
+    .bsub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+    .px-cluster { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .active-sym { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #fde047; background: rgba(243,186,47,0.16); padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(243,186,47,0.35); }
+    .live-px { font-family: var(--mono); font-size: 21px; font-weight: 800; color: var(--up); }
+    .chg { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(16,185,129,0.15); color: var(--up); }
+    .chg.neg { background: rgba(244,63,94,0.15); color: var(--down); }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .nav-pill {
+      text-decoration: none; color: #cbd5e1; background: rgba(30,41,59,0.72);
+      border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600;
+    }
+    .nav-pill:hover { border-color: var(--cyan); color: #67e8f9; }
+    .btn {
+      background: rgba(30, 41, 59, 0.85); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cyan); }
+
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 14px; }
+
+    /* TOP 3 EXCHANGE TABS: BINANCE | ALL | COINBASE */
+    .venue-tabs-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      background: rgba(12, 18, 34, 0.92); border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px; padding: 7px; margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+    .vtab-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 11px 10px; border-radius: 11px; border: 1px solid transparent;
+      background: rgba(15, 23, 42, 0.55); color: #cbd5e1; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .vtab-btn:hover { background: rgba(30, 41, 59, 0.8); color: #fff; }
+    .vtab-title { font-family: var(--mono); font-size: 13.5px; font-weight: 900; letter-spacing: 0.6px; display: flex; align-items: center; gap: 7px; }
+    .vtab-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+    .vtab-pill { font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 800; background: rgba(148,163,184,0.16); color: #e2e8f0; }
+
+    .vtab-btn[data-tab="BINANCE"].active {
+      background: linear-gradient(135deg, rgba(243, 186, 47, 0.22), rgba(243, 186, 47, 0.06));
+      border-color: rgba(243, 186, 47, 0.68); color: #fef08a;
+      box-shadow: 0 0 20px rgba(243, 186, 47, 0.18);
+    }
+    .vtab-btn[data-tab="BINANCE"].active .vtab-pill { background: rgba(243,186,47,0.28); color: #fde047; }
+
+    .vtab-btn[data-tab="ALL"].active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(139, 92, 246, 0.12));
+      border-color: rgba(6, 182, 212, 0.7); color: #a5f3fc;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.18);
+    }
+    .vtab-btn[data-tab="ALL"].active .vtab-pill { background: rgba(6,182,212,0.28); color: #67e8f9; }
+
+    .vtab-btn[data-tab="COINBASE"].active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.26), rgba(37, 99, 235, 0.09));
+      border-color: rgba(59, 130, 246, 0.75); color: #bfdbfe;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.22);
+    }
+    .vtab-btn[data-tab="COINBASE"].active .vtab-pill { background: rgba(59,130,246,0.3); color: #93c5fd; }
+
+    /* Live Connected Venues Bar (Shown in ALL & COINBASE Tabs) */
+    .venue-status-strip {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: rgba(13, 19, 36, 0.88); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 12px; margin-bottom: 11px; font-family: var(--mono); font-size: 11px;
+    }
+    .vchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .vchip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148,163,184,0.18); color: #94a3b8; font-size: 10.5px; font-weight: 700;
+    }
+    .vchip.live { border-color: rgba(16, 185, 129, 0.45); color: #d1fae5; background: rgba(16, 185, 129, 0.1); }
+    .vchip-dot { width: 6px; height: 6px; border-radius: 50%; background: #475569; }
+    .vchip.live .vchip-dot { background: #10b981; box-shadow: 0 0 6px #10b981; }
+
+    /* Regime & Positioning Bar */
+    .regime-bar {
+      background: linear-gradient(135deg, rgba(16, 23, 44, 0.96), rgba(24, 17, 46, 0.94));
+      border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 16px;
+      padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 11px;
+    }
+    .reg-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .rbadge {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.42);
+    }
+    .rbadge.pos { background: rgba(6,182,212,0.16); color: #67e8f9; border-color: rgba(6,182,212,0.42); }
+    .reg-note { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+    .reg-meters { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); }
+    .rm { display: flex; flex-direction: column; min-width: 76px; }
+    .rm-l { font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+    .rm-v { font-size: 14.5px; font-weight: 800; margin-top: 2px; }
+
+    /* Main Chart + Right "NEWS ON CHART" Timeline */
+    .chart-shell {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      background: linear-gradient(180deg, rgba(14, 18, 36, 0.96), rgba(10, 14, 28, 0.98));
+      border: 1px solid var(--border); border-radius: 18px; padding: 13px; margin-bottom: 13px;
+    }
+    @media (min-width: 980px) { .chart-shell { grid-template-columns: 1fr 305px; } }
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .ctitle { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #e2e8f0; }
+    .ohlc { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
+    .tf-group { display: flex; gap: 5px; }
+    .tf-btn {
+      background: rgba(30,41,59,0.75); border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    }
+    .tf-btn.active { background: rgba(234,179,8,0.20); color: #fde047; border-color: rgba(234,179,8,0.55); }
+
+    .chart-stage {
+      position: relative; width: 100%; height: 355px;
+      border-radius: 12px; overflow: hidden; background: #090d1b;
+      border: 1px solid rgba(148,163,184,0.10);
+    }
+    #candleWrap { width: 100%; height: 100%; }
+    #pinOverlay { position: absolute; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+    .pin-vline {
+      position: absolute; top: 34px; bottom: 26px; width: 0;
+      border-left: 1.5px dashed rgba(248, 113, 113, 0.35);
+      transform: translateX(-50%); transition: border-color 0.15s;
+    }
+    .pin-vline.bull { border-left-color: rgba(16, 185, 129, 0.38); }
+    .pin-vline.selected { border-left-width: 2px; border-left-color: #fde047 !important; }
+    .pin-badge {
+      position: absolute; top: 8px; transform: translateX(-50%);
+      pointer-events: auto; cursor: pointer;
+      min-width: 26px; height: 24px; padding: 0 7px; border-radius: 8px;
+      font-family: var(--mono); font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      color: #0f0708; background: var(--coral);
+      box-shadow: 0 0 16px rgba(251, 111, 102, 0.65);
+    }
+    .pin-badge.bull { background: #34d399; color: #041710; box-shadow: 0 0 16px rgba(52, 211, 153, 0.60); }
+    .pin-badge.neut { background: #fbbf24; color: #1a1102; box-shadow: 0 0 16px rgba(251, 191, 36, 0.55); }
+
+    .ref-pills {
+      position: absolute; top: 44px; right: 74px; z-index: 14;
+      display: flex; flex-direction: column; gap: 4px; align-items: flex-end; pointer-events: none;
+    }
+    .ref-pill {
+      font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
+      background: rgba(10, 14, 29, 0.86); border: 1px dashed rgba(148,163,184,0.35); color: #cbd5e1;
+    }
+    .ref-pill.hi { color: #93c5fd; border-color: rgba(147, 197, 253, 0.5); }
+
+    .noc-panel { display: flex; flex-direction: column; border-top: 1px solid var(--border); padding-top: 10px; }
+    @media (min-width: 980px) { .noc-panel { border-top: none; border-left: 1px solid var(--border); padding-top: 0; padding-left: 12px; } }
+    .noc-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; font-weight: 800; color: #cbd5e1; margin-bottom: 8px; }
+    .noc-list { display: flex; flex-direction: column; gap: 7px; max-height: 345px; overflow-y: auto; padding-right: 2px; }
+    .noc-item {
+      background: rgba(15, 23, 42, 0.76); border: 1px solid rgba(148,163,184,0.12);
+      border-radius: 10px; padding: 8px 10px; cursor: pointer;
+    }
+    .noc-item:hover, .noc-item.selected { border-color: #fde047; background: rgba(234, 179, 8, 0.08); }
+    .noc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-family: var(--mono); font-size: 10.5px; }
+    .noc-num { min-width: 20px; height: 19px; padding: 0 5px; border-radius: 5px; font-weight: 900; font-size: 10.5px; background: var(--coral); color: #120607; display: inline-flex; align-items: center; justify-content: center; }
+    .noc-num.bull { background: #34d399; color: #041710; }
+    .noc-title { font-size: 12px; font-weight: 700; line-height: 1.36; color: #f8fafc; margin-bottom: 4px; }
+    .noc-stat { font-family: var(--mono); font-size: 10.5px; color: #94a3b8; display: flex; justify-content: space-between; }
+
+    /* =======================================================================
+       NUMBERED 1..5 BTC QUANT PANELS (FOR BINANCE TAB & ALL EXCHANGES TAB)
+       ======================================================================= */
+    .quant-5-wrap { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .quant-row-top { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 920px) { .quant-row-top { grid-template-columns: repeat(3, 1fr); } }
+    .quant-row-bot { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 920px) { .quant-row-bot { grid-template-columns: 1.25fr 1fr; } }
+
+    .qcard {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+    .qhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .qnum-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .qnum {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 7px;
+      font-family: var(--mono); font-size: 12.5px; font-weight: 900;
+      background: rgba(243, 186, 47, 0.2); color: #fde047; border: 1px solid rgba(243, 186, 47, 0.5);
+    }
+    .all-mode .qnum { background: rgba(6, 182, 212, 0.2); color: #67e8f9; border-color: rgba(6, 182, 212, 0.5); }
+    .qtitle { font-family: var(--mono); font-size: 12px; font-weight: 800; color: #f1f5f9; letter-spacing: 0.4px; text-transform: uppercase; }
+    .qval { font-family: var(--mono); font-size: 19px; font-weight: 800; margin-top: 3px; }
+    .qmeta { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.45; }
+    .qcanvas-box { position: relative; width: 100%; height: 148px; border-radius: 10px; background: rgba(6, 9, 19, 0.72); border: 1px solid rgba(148,163,184,0.1); overflow: hidden; }
+    .qcanvas { width: 100%; height: 100%; display: block; }
+    .qfoot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .qtag { padding: 2px 8px; border-radius: 6px; font-weight: 800; font-size: 10px; background: rgba(30,41,59,0.9); color: #cbd5e1; border: 1px solid var(--border); }
+    .mini-toggle {
+      background: rgba(30,41,59,0.85); color: #cbd5e1; border: 1px solid var(--border);
+      font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px; cursor: pointer;
+    }
+    .mini-toggle.active { border-color: var(--cyan); color: #67e8f9; background: rgba(6,182,212,0.15); }
+
+    /* Panel 4: Liquidation Levels Ladder + Live Exchange ForceOrders */
+    .liq-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 620px) { .liq-grid { grid-template-columns: 1.2fr 0.9fr; } }
+    .liq-ladder { display: flex; flex-direction: column; gap: 5px; }
+    .liq-lvl-row {
+      position: relative; display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 9px; border-radius: 8px; background: rgba(9, 13, 26, 0.85);
+      border: 1px solid rgba(148,163,184,0.12); font-family: var(--mono); font-size: 11px;
+      overflow: hidden; cursor: pointer; transition: border-color 0.15s;
+    }
+    .liq-lvl-row:hover { border-color: #fde047; }
+    .liq-bar-fill { position: absolute; inset: 0 auto 0 0; opacity: 0.2; pointer-events: none; }
+    .liq-bar-fill.short { background: linear-gradient(90deg, #f43f5e, rgba(244,63,94,0.05)); }
+    .liq-bar-fill.long { background: linear-gradient(90deg, #10b981, rgba(16,185,129,0.05)); }
+    .liq-spot-divider {
+      text-align: center; font-family: var(--mono); font-size: 11px; font-weight: 800;
+      padding: 4px 8px; border-radius: 6px; background: rgba(234, 179, 8, 0.14);
+      border: 1px dashed rgba(234, 179, 8, 0.5); color: #fde047;
+    }
+    .liq-live-box {
+      background: rgba(9, 13, 26, 0.72); border: 1px solid rgba(148,163,184,0.1);
+      border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 5px;
+      max-height: 215px; overflow-y: auto;
+    }
+    .liq-live-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 10.5px; padding: 5px 7px; border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    /* =======================================================================
+       COINBASE TAB: COINBASE PRICE VS ALL OTHER EXCHANGES MATRIX
+       ======================================================================= */
+    .cb-matrix-wrap { display: none; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .cb-hero-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 860px) { .cb-hero-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cb-hero-card {
+      background: linear-gradient(145deg, rgba(15, 24, 48, 0.96), rgba(11, 17, 34, 0.96));
+      border: 1px solid rgba(59, 130, 246, 0.32); border-radius: 15px; padding: 13px 15px;
+    }
+    .cb-kicker { font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.6px; }
+    .cb-big { font-family: var(--mono); font-size: 24px; font-weight: 900; margin-top: 4px; }
+    .cb-note { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .cb-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 980px) { .cb-split { grid-template-columns: 1.35fr 1fr; } }
+    .ex-table-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; overflow-x: auto;
+    }
+    .ex-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+    .ex-table th {
+      text-align: left; font-size: 10.5px; color: var(--muted); text-transform: uppercase;
+      padding: 8px 10px; border-bottom: 1px solid var(--border);
+    }
+    .ex-table td { padding: 9px 10px; border-bottom: 1px solid rgba(148,163,184,0.08); }
+    .ex-table tr.cb-row { background: rgba(59, 130, 246, 0.12); font-weight: 800; }
+    .mtype { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+    .mtype.spot { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+    .mtype.perp { background: rgba(139,92,246,0.18); color: #ddd6fe; }
+
+    /* 6-Coin Strip */
+    .coin-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 640px) { .coin-strip { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1020px) { .coin-strip { grid-template-columns: repeat(6, 1fr); } }
+    .ccard {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 9px 11px; cursor: pointer; transition: border-color 0.15s;
+    }
+    .ccard.active { border-color: var(--gold); background: rgba(234, 179, 8, 0.08); }
+    .ctop { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); }
+    .csym { font-size: 12.5px; font-weight: 800; }
+    .cpx { font-family: var(--mono); font-size: 15px; font-weight: 800; margin-top: 3px; }
+    .cmeta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .up { color: var(--up); font-weight: 700; }
+    .dn { color: var(--down); font-weight: 700; }
+
+    /* Segmented Sections Below */
+    .sec-block { margin-top: 24px; }
+    .sec-header {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .sec-kicker { font-family: var(--mono); font-size: 10.5px; font-weight: 800; letter-spacing: 0.9px; color: var(--cyan); text-transform: uppercase; }
+    .sec-title { font-size: 18.5px; font-weight: 800; margin-top: 2px; }
+    .sec-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .chip.active { background: rgba(6,182,212,0.18); color: #67e8f9; border-color: rgba(6,182,212,0.5); }
+
+    .news-grid { display: grid; grid-template-columns: 1fr; gap: 13px; }
+    @media (min-width: 640px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .news-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1180px) { .news-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    .ncard {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s, border-color 0.15s;
+    }
+    .ncard.hit { border-color: rgba(251, 111, 102, 0.45); }
+    .ncard:hover { transform: translateY(-2px); border-color: rgba(56,189,248,0.42); }
+    .nmedia { position: relative; width: 100%; height: 144px; background: #090f1e; overflow: hidden; border-bottom: 1px solid var(--border); }
+    .nmedia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ngrad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,10,21,0.45) 0%, transparent 45%, rgba(7,10,21,0.78) 100%); pointer-events: none; }
+    .ncoin { position: absolute; top: 8px; left: 8px; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(7,10,21,0.78); border: 1px solid rgba(255,255,255,0.16); color: #fde047; }
+    .ncoin.alt { color: #ddd6fe; }
+    .nimp { position: absolute; top: 8px; right: 8px; font-family: var(--mono); font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(7,10,21,0.82); color: #fbbf24; border: 1px solid rgba(245,158,11,0.42); }
+    .nhit { position: absolute; bottom: 8px; left: 8px; font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .nhit.up { background: rgba(16,185,129,0.9); color: #041710; }
+    .nhit.dn { background: rgba(244,63,94,0.9); color: #fff; }
+    .nbody { padding: 11px 12px 12px; display: flex; flex-direction: column; flex: 1; gap: 7px; }
+    .ntitle { font-size: 13.8px; font-weight: 800; line-height: 1.36; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .nsum { font-size: 11.6px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .nmeta { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(148,163,184,0.10); margin-top: auto; }
+    .bbadge { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; }
+    .bb-bull { background: rgba(16,185,129,0.16); color: var(--up); }
+    .bb-bear { background: rgba(244,63,94,0.16); color: var(--down); }
+    .bb-neut { background: rgba(148,163,184,0.16); color: var(--muted); }
+    .jump-btn { background: rgba(234,179,8,0.16); border: 1px solid rgba(234,179,8,0.42); color: #fde047; font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
+    .nfoot { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; }
+    .v-ok { color: var(--up); font-weight: 700; }
+    .v-s { color: #f59e0b; font-weight: 700; }
+    .nsrc { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.5px; color: #64748b; }
+    .elink { color: #38bdf8; text-decoration: none; font-weight: 700; }
+
+    /* Dedicated On-Chain Section */
+    .onchain-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    @media (min-width: 760px) { .onchain-stats { grid-template-columns: repeat(4, 1fr); } }
+    .oc-kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 11px 13px; }
+    .oc-l { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .oc-v { font-family: var(--mono); font-size: 18px; font-weight: 800; margin-top: 3px; color: #67e8f9; }
+    .oc-s { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+    .onchain-split { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 860px) { .onchain-split { grid-template-columns: 1.25fr 1fr; } }
+    .oc-panel { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 12px; }
+    .oc-phead { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; font-weight: 800; color: #cbd5e1; margin-bottom: 9px; }
+    .oc-list { display: flex; flex-direction: column; gap: 7px; max-height: 280px; overflow-y: auto; }
+    .oc-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      background: rgba(10, 15, 30, 0.78); border: 1px solid rgba(148,163,184,0.10);
+      border-radius: 10px; padding: 8px 11px; font-family: var(--mono); font-size: 11.5px;
+    }
+    .oc-tag { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: rgba(16,185,129,0.16); color: #6ee7b7; }
+    .oc-tag.liq-l { background: rgba(244,63,94,0.18); color: #fda4af; }
+    .oc-tag.liq-s { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <div class="btitle">CRYPTO IMPACT DESK v2</div>
+          <div class="bsub" id="statusTxt">Connecting Binance, Coinbase, Bybit, OKX, Bitget, Deribit, Hyperliquid &amp; Kraken...</div>
+        </div>
+      </div>
+      <div class="px-cluster">
+        <span class="active-sym" id="activeSym">BINANCE · BTCUSDT</span>
+        <div class="live-px" id="livePx">Loading...</div>
+        <div class="chg" id="chgPill">+0.00%</div>
+      </div>
+      <div class="nav-links">
+        <a class="nav-pill" href="#sec-quant">1–5 BTC Metrics</a>
+        <a class="nav-pill" href="#sec-btc-news">BTC News</a>
+        <a class="nav-pill" href="#sec-onchain">On-Chain</a>
+        <a class="nav-pill" href="#sec-alt-news">Altcoins</a>
+        <button class="btn" id="refreshBtn" type="button">Refresh All</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- TOP 3 EXCHANGE TABS: BINANCE | ALL | COINBASE -->
+    <nav class="venue-tabs-bar" id="venueTabs" aria-label="Exchange Data Tabs">
+      <button class="vtab-btn active" data-tab="BINANCE" type="button">
+        <div class="vtab-title">BINANCE <span class="vtab-pill" id="tabPillBin">SPOT + PERP</span></div>
+        <div class="vtab-sub">1. OI · 2. Funding · 3. Spot/Fut CVD · 4. Liq · 5. RSI</div>
+      </button>
+      <button class="vtab-btn" data-tab="ALL" type="button">
+        <div class="vtab-title">ALL <span class="vtab-pill" id="tabPillAll">MULTI-EXCHANGE</span></div>
+        <div class="vtab-sub">Aggregated Global BTC (1–5 Metrics Across Venues)</div>
+      </button>
+      <button class="vtab-btn" data-tab="COINBASE" type="button">
+        <div class="vtab-title">COINBASE <span class="vtab-pill" id="tabPillCb">CB PREMIUM</span></div>
+        <div class="vtab-sub">Coinbase BTC-USD Price vs All Other Exchanges</div>
+      </button>
+    </nav>
+
+    <!-- Live Connected Exchanges Strip -->
+    <div class="venue-status-strip" id="venueStatusStrip">
+      <div class="vchips" id="venueChipsBox"></div>
+      <div id="venueSummaryTxt" style="color:#94a3b8;">Active Mode: BINANCE Direct Feed</div>
+    </div>
+
+    <!-- BTC Uncertainty & Positioning Radar -->
+    <section class="regime-bar">
+      <div>
+        <div class="reg-badges">
+          <span class="rbadge" id="regimeBadge">SYNCING REGIME</span>
+          <span class="rbadge pos" id="posBadge">NEUTRAL POSITIONING</span>
+        </div>
+        <div class="reg-note" id="regimeNote">Computing causal Shannon return entropy, timeframe-scaled Garman-Klass volatility, and OI-Funding positioning...</div>
+      </div>
+      <div class="reg-meters">
+        <div class="rm"><span class="rm-l">Uncertainty</span><span class="rm-v" id="uncVal" style="color:#fbbf24;">--/100</span></div>
+        <div class="rm"><span class="rm-l">Entropy H</span><span class="rm-v" id="entVal">--</span></div>
+        <div class="rm"><span class="rm-l">GK Ann Vol</span><span class="rm-v" id="gkVal">--%</span></div>
+        <div class="rm"><span class="rm-l">Kalman Z</span><span class="rm-v" id="kfZVal">+0.00</span></div>
+      </div>
+    </section>
+
+    <!-- Main Candlestick Chart + NEWS ON CHART Sidebar -->
+    <section class="chart-shell">
+      <div>
+        <div class="chart-head">
+          <div>
+            <div class="ctitle" id="chartTitle">BINANCE BTC/USDT LIVE 1H CANDLESTICKS · KALMAN FAIR VALUE · SHOCK PINS</div>
+            <div class="ohlc" id="ohlcBar">O: --  H: --  L: --  C: --</div>
+          </div>
+          <div class="tf-group" id="tfGroup">
+            <button class="tf-btn" data-tf="15">15M</button>
+            <button class="tf-btn active" data-tf="60">1H</button>
+            <button class="tf-btn" data-tf="240">4H</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <div id="candleWrap"></div>
+          <div id="pinOverlay"></div>
+          <div class="ref-pills" id="refPills"></div>
+        </div>
+      </div>
+
+      <aside class="noc-panel">
+        <div class="noc-head">
+          <span>NEWS ON CHART</span>
+          <span id="nocCount" style="color:#fbbf24;">0 pins</span>
+        </div>
+        <div class="noc-list" id="nocList">
+          <div style="font-size:12px;color:var(--muted);padding:10px;">Detecting news events that aligned with statistically significant candle shocks...</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- =====================================================================
+         VIEW A (BINANCE & ALL TABS): NUMBERED 1..5 BTC QUANTITATIVE PANELS
+         ===================================================================== -->
+    <section class="quant-5-wrap" id="sec-quant">
+      <div class="quant-row-top">
+        <!-- 1. OPEN INTEREST LINE CHART -->
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qnum-row">
+                <span class="qnum">1</span>
+                <span class="qtitle" id="q1Title">1. Open Interest (Binance)</span>
+              </div>
+              <div class="qval" id="q1Val" style="color:#38bdf8;">$--</div>
+            </div>
+            <div class="qmeta" id="q1Meta">24h ΔOI: --%<br/>Contracts: -- BTC</div>
+          </div>
+          <div class="qcanvas-box">
+            <canvas class="qcanvas" id="oiLineCanvas" width="460" height="150"></canvas>
+          </div>
+          <div class="qfoot">
+            <span id="q1FootLeft">Line Chart · USD Notional</span>
+            <span class="qtag" id="q1Badge">SYNCING</span>
+          </div>
+        </div>
+
+        <!-- 2. FUNDING RATE -->
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qnum-row">
+                <span class="qnum">2</span>
+                <span class="qtitle" id="q2Title">2. Funding Rate (Binance)</span>
+              </div>
+              <div class="qval" id="q2Val">+0.0100%</div>
+            </div>
+            <div class="qmeta" id="q2Meta">APR: --% · Z: 0.0σ<br/>Spot-Perp Basis: -- bps</div>
+          </div>
+          <div class="qcanvas-box">
+            <canvas class="qcanvas" id="fundLineCanvas" width="460" height="150"></canvas>
+          </div>
+          <div class="qfoot">
+            <span id="q2FootLeft">8H Normalized Rate (%)</span>
+            <span class="qtag" id="q2Badge">NEUTRAL</span>
+          </div>
+        </div>
+
+        <!-- 3. CVD (SPOT & FUTURES) LINE CHART -->
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qnum-row">
+                <span class="qnum">3</span>
+                <span class="qtitle" id="q3Title">3. CVD (Spot &amp; Futures)</span>
+              </div>
+              <div class="qval" id="q3Val" style="font-size:15px;">
+                <span style="color:#10b981;" id="q3SpotVal">Spot: --</span> ·
+                <span style="color:#38bdf8;" id="q3PerpVal">Fut: --</span>
+              </div>
+            </div>
+            <div class="qmeta">
+              <button class="mini-toggle active" id="cvdScaleBtn" type="button" title="Toggle Dual-Axis vs Same BTC Scale">Dual Scale</button>
+              <div id="q3Meta" style="margin-top:3px;">Exact Taker Δ</div>
+            </div>
+          </div>
+          <div class="qcanvas-box">
+            <canvas class="qcanvas" id="cvdLineCanvas" width="460" height="150"></canvas>
+          </div>
+          <div class="qfoot">
+            <span><b style="color:#10b981;">━ Spot CVD</b> &nbsp; <b style="color:#38bdf8;">━ Futures CVD</b></span>
+            <span class="qtag" id="q3Badge">FLOW SYNC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quant-row-bot">
+        <!-- 4. LIQUIDATION LEVELS + LIVE FORCE ORDERS -->
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qnum-row">
+                <span class="qnum">4</span>
+                <span class="qtitle" id="q4Title">4. Liquidation Levels (BTC)</span>
+              </div>
+            </div>
+            <div class="qmeta" id="q4Meta">Unswept 100x/50x/25x/10x Pools + Live ForceOrders</div>
+          </div>
+          <div class="liq-grid">
+            <div class="liq-ladder" id="liqLadderBox">
+              <div style="color:var(--muted);font-family:var(--mono);font-size:11.5px;padding:10px;">Computing unswept BTC leverage liquidation pools...</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:5px;">
+                <span id="liqStreamLbl">LIVE LIQUIDATION STREAM</span>
+                <span style="color:#fda4af;">REAL-TIME WS</span>
+              </div>
+              <div class="liq-live-box" id="liqPanelStream">
+                <div style="color:var(--muted);font-family:var(--mono);font-size:11px;padding:6px;">Listening for live BTC forced liquidations...</div>
+              </div>
+            </div>
+          </div>
+          <div class="qfoot">
+            <span id="q4FootLeft">Click any price level to plot magnet line on BTC chart</span>
+            <span class="qtag" id="q4Badge">100x–10x TIERS</span>
+          </div>
+        </div>
+
+        <!-- 5. RSI (14) LINE CHART -->
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qnum-row">
+                <span class="qnum">5</span>
+                <span class="qtitle" id="q5Title">5. RSI (Wilder 14)</span>
+              </div>
+              <div class="qval" id="q5Val" style="color:#c4b5fd;">--</div>
+            </div>
+            <div class="qmeta" id="q5Meta">OB: 70 · Mid: 50 · OS: 30<br/>Causal Wilder RMA</div>
+          </div>
+          <div class="qcanvas-box" style="height:175px;">
+            <canvas class="qcanvas" id="rsiLineCanvas" width="520" height="175"></canvas>
+          </div>
+          <div class="qfoot">
+            <span id="q5FootLeft">Bands: 70 Overbought / 30 Oversold</span>
+            <span class="qtag" id="q5Badge">NEUTRAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW B (COINBASE TAB): COINBASE PRICE & ALL OTHER EXCHANGES PRICES
+         ===================================================================== -->
+    <section class="cb-matrix-wrap" id="sec-coinbase-view">
+      <div class="cb-hero-grid">
+        <div class="cb-hero-card">
+          <div class="cb-kicker">COINBASE SPOT (BTC-USD)</div>
+          <div class="cb-big" id="cbHeroPx" style="color:#60a5fa;">$--</div>
+          <div class="cb-note" id="cbHeroSub">24h Change: --% · US Institutional Spot Benchmark</div>
+        </div>
+        <div class="cb-hero-card">
+          <div class="cb-kicker">COINBASE PREMIUM (VS BINANCE SPOT)</div>
+          <div class="cb-big" id="cbPremVal">$0.00 (0.0 bps)</div>
+          <div class="cb-note" id="cbPremNote">Comparing Coinbase BTC-USD minus Binance BTCUSDT</div>
+        </div>
+        <div class="cb-hero-card">
+          <div class="cb-kicker">GLOBAL EXCHANGE DISPERSION</div>
+          <div class="cb-big" id="cbDispVal" style="color:#fcd34d;">$-- Spread</div>
+          <div class="cb-note" id="cbDispNote">Max − Min across live Spot &amp; Perp venues</div>
+        </div>
+      </div>
+
+      <div class="cb-split">
+        <div class="ex-table-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+            <div style="font-family:var(--mono);font-size:12.5px;font-weight:800;color:#e2e8f0;">
+              COINBASE BTC-USD vs ALL OTHER EXCHANGES (LIVE PRICE MATRIX)
+            </div>
+            <span class="qtag" id="cbLiveCountTag">0 Venues Live</span>
+          </div>
+          <table class="ex-table">
+            <thead>
+              <tr>
+                <th>Exchange</th>
+                <th>Pair</th>
+                <th>Type</th>
+                <th>Live Price</th>
+                <th>Coinbase − Venue ($)</th>
+                <th>Spread (bps)</th>
+                <th>Feed</th>
+              </tr>
+            </thead>
+            <tbody id="cbExchangeTbody">
+              <tr><td colspan="7" style="color:var(--muted);text-align:center;padding:18px;">Syncing live exchange tickers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="qcard">
+          <div class="qhead">
+            <div>
+              <div class="qtitle" style="color:#93c5fd;">COINBASE PREMIUM LINE CHART ($ USD)</div>
+              <div class="qval" id="cbChartVal" style="font-size:17px;">$0.00</div>
+            </div>
+            <div class="qmeta">Coinbase Close − Binance Close<br/>Green = US Spot Buying</div>
+          </div>
+          <div class="qcanvas-box" style="height:230px;">
+            <canvas class="qcanvas" id="cbPremCanvas" width="500" height="230"></canvas>
+          </div>
+          <div class="qfoot">
+            <span>Zero-line = Parity ($0.00)</span>
+            <span class="qtag" id="cbFlowBadge">SYNCING</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Coin Watchlist Strip (Click any coin to inspect main chart) -->
+    <section class="coin-strip" id="coinStrip"></section>
+
+    <!-- SECTION 01: DEDICATED BITCOIN BREAKING NEWS -->
+    <section class="sec-block" id="sec-btc-news">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker">SECTION 01 · BITCOIN PRIMARY WIRE</div>
+          <div class="sec-title">BTC Breaking News &amp; Chart Impact</div>
+          <div class="sec-sub" id="btcNewsSub">Pure Bitcoin &amp; Macro headlines with real photos, newsroom verification, and direct candle shock pins.</div>
+        </div>
+        <div class="chips" id="btcChips">
+          <button class="chip active" data-f="ALL">All BTC News</button>
+          <button class="chip" data-f="IMPACTED">⚡ Chart-Impacted Only</button>
+          <button class="chip" data-f="CONFIRMED">Confirmed (2+ Newsrooms)</button>
+        </div>
+      </div>
+      <div class="news-grid" id="btcNewsGrid"></div>
+    </section>
+
+    <!-- SECTION 02: DEDICATED ON-CHAIN & WHALE INTELLIGENCE -->
+    <section class="sec-block" id="sec-onchain">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker" style="color:#34d399;">SECTION 02 · ON-CHAIN &amp; WHALE RADAR</div>
+          <div class="sec-title">Bitcoin On-Chain Intelligence &amp; Liquidation Tape</div>
+          <div class="sec-sub">Real-time Mempool network metrics, UTXO change-filtered large BTC transfers, and multi-exchange liquidation events.</div>
+        </div>
+      </div>
+
+      <div class="onchain-stats">
+        <div class="oc-kpi">
+          <div class="oc-l">Bitcoin Block Height</div>
+          <div class="oc-v" id="ocHeight">--</div>
+          <div class="oc-s">Mempool.space Tip</div>
+        </div>
+        <div class="oc-kpi">
+          <div class="oc-l">Priority Network Fee</div>
+          <div class="oc-v" id="ocFee">-- sat/vB</div>
+          <div class="oc-s" id="ocFeeSub">30m: -- · 1h: --</div>
+        </div>
+        <div class="oc-kpi">
+          <div class="oc-l">Mempool Backlog</div>
+          <div class="oc-v" id="ocBacklog">-- TXs</div>
+          <div class="oc-s" id="ocVsize">Size: -- vMB</div>
+        </div>
+        <div class="oc-kpi">
+          <div class="oc-l">Live Whale &amp; Liq Alerts</div>
+          <div class="oc-v" id="ocWhaleCnt">0</div>
+          <div class="oc-s">Filtered TXs &amp; Perp Flushes</div>
+        </div>
+      </div>
+
+      <div class="onchain-split">
+        <div class="oc-panel">
+          <div class="oc-phead">
+            <span>LIVE BTC ON-CHAIN WHALE TRANSFERS</span>
+            <span style="color:#34d399;">CHANGE-FILTERED UTXO</span>
+          </div>
+          <div class="oc-list" id="whaleList">
+            <div class="oc-row"><span style="color:var(--muted);">Waiting for large BTC on-chain transfers...</span></div>
+          </div>
+        </div>
+        <div class="oc-panel">
+          <div class="oc-phead">
+            <span>MULTI-EXCHANGE PERP LIQUIDATION TAPE</span>
+            <span style="color:#fda4af;">BINANCE + BYBIT LIVE</span>
+          </div>
+          <div class="oc-list" id="liqList">
+            <div class="oc-row"><span style="color:var(--muted);">Listening for BTC &amp; Altcoin liquidations...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: DEDICATED ALTCOIN NEWS -->
+    <section class="sec-block" id="sec-alt-news">
+      <div class="sec-header">
+        <div>
+          <div class="sec-kicker" style="color:#c4b5fd;">SECTION 03 · ALTCOIN ROTATION WIRE</div>
+          <div class="sec-title">Altcoin News (ETH, SOL, XRP, BNB, DOGE)</div>
+          <div class="sec-sub" id="altNewsSub">Dedicated altcoin catalysts separated from Bitcoin headlines with causal Beta &amp; Alpha vs BTC.</div>
+        </div>
+        <div class="chips" id="altChips">
+          <button class="chip active" data-c="ALL">All Alts</button>
+          <button class="chip" data-c="ETH">ETH</button>
+          <button class="chip" data-c="SOL">SOL</button>
+          <button class="chip" data-c="XRP">XRP</button>
+          <button class="chip" data-c="BNB">BNB</button>
+          <button class="chip" data-c="DOGE">DOGE</button>
+        </div>
+      </div>
+      <div class="news-grid" id="altNewsGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const COINS = ["BTC", "ETH", "SOL", "XRP", "BNB", "DOGE"];
+    const PRIMARY_COIN_KEYS = {
+      BTC: ["btc", "bitcoin", "satoshi", "ibit", "microstrategy", "saylor", "metaplanet", "halving"],
+      ETH: ["eth", "ethereum", "vitalik", "pectra", "lido", "arbitrum", "optimism", "erc-20"],
+      SOL: ["sol", "solana", "jito", "jupiter", "raydium", "firedancer"],
+      XRP: ["xrp", "ripple", "rlusd", "garlinghouse"],
+      BNB: ["bnb", "pancakeswap", "bnb chain"],
+      DOGE: ["doge", "dogecoin", "shiba"],
+    };
+    const BULL_WORDS = ["inflow", "approved", "approval", "buy", "bought", "accumulate", "bullish", "cut", "breakout", "surge", "rally", "upgrade", "listing", "soars", "jumps", "rebound"];
+    const BEAR_WORDS = ["outflow", "hack", "exploit", "dump", "sell", "sold", "lawsuit", "ban", "reject", "seize", "bearish", "tariff", "drop", "plunge", "unlock", "crash", "falls", "hike", "war", "liquidation"];
+
+    const FB_IMG = {
+      BTC: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='270' viewBox='0 0 480 270'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23091326'/%3E%3Cstop offset='100%25' stop-color='%23163252'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='480' height='270' fill='url(%23g1)'/%3E%3Cpath d='M24 210 L110 175 L195 190 L290 120 L370 135 L455 72' fill='none' stroke='%23eab308' stroke-width='3.5'/%3E%3Ctext x='28' y='112' font-family='sans-serif' font-size='34' font-weight='800' fill='%23f8fafc'%3EBITCOIN%3C/text%3E%3Ctext x='28' y='148' font-family='sans-serif' font-size='21' font-weight='700' fill='%2338bdf8'%3EWIRE BRIEF%3C/text%3E%3C/svg%3E",
+      ALT: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='270' viewBox='0 0 480 270'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2315102b'/%3E%3Cstop offset='100%25' stop-color='%232f1957'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='480' height='270' fill='url(%23g3)'/%3E%3Ctext x='28' y='112' font-family='sans-serif' font-size='34' font-weight='800' fill='%23f8fafc'%3EALTCOINS%3C/text%3E%3Ctext x='28' y='148' font-family='sans-serif' font-size='21' font-weight='700' fill='%23c4b5fd'%3EBETA + ALPHA%3C/text%3E%3C/svg%3E",
+    };
+
+    const app = {
+      activeTab: "BINANCE", // "BINANCE" | "ALL" | "COINBASE"
+      activeCoin: "BTC",
+      tfMin: 60,
+      cvdDualScale: true,
+      candles: {},          // Binance / default multi-coin candles
+      btcSpotCandles: {     // Dedicated BTC Spot candles per venue
+        binance: [],
+        coinbase: [],
+        bybit: [],
+        okx: [],
+      },
+      btcPerpCandles: {     // Dedicated BTC Perp candles per venue
+        binance: [],
+        bybit: [],
+        okx: [],
+      },
+      venues: {
+        coinbase_spot:  { name: "Coinbase",      pair: "BTC-USD",       type: "SPOT", price: 0, chg24: 0, feed: "OFF" },
+        binance_spot:   { name: "Binance Spot",  pair: "BTCUSDT",       type: "SPOT", price: 0, chg24: 0, feed: "OFF" },
+        binance_perp:   { name: "Binance Perp",  pair: "BTCUSDT.P",     type: "PERP", price: 0, markPx: 0, indexPx: 0, oiUsd: 0, oiBtc: 0, fund8h: 0, feed: "OFF" },
+        bybit_spot:     { name: "Bybit Spot",    pair: "BTCUSDT",       type: "SPOT", price: 0, chg24: 0, feed: "OFF" },
+        bybit_perp:     { name: "Bybit Perp",    pair: "BTCUSDT.P",     type: "PERP", price: 0, markPx: 0, indexPx: 0, oiUsd: 0, oiBtc: 0, fund8h: 0, feed: "OFF" },
+        okx_spot:       { name: "OKX Spot",      pair: "BTC-USDT",      type: "SPOT", price: 0, chg24: 0, feed: "OFF" },
+        okx_perp:       { name: "OKX Swap",      pair: "BTC-USDT-SWAP", type: "PERP", price: 0, markPx: 0, oiUsd: 0, oiBtc: 0, fund8h: 0, feed: "OFF" },
+        bitget_perp:    { name: "Bitget Perp",   pair: "BTCUSDT.P",     type: "PERP", price: 0, oiUsd: 0, oiBtc: 0, fund8h: 0, feed: "OFF" },
+        hyperliquid:    { name: "Hyperliquid",   pair: "BTC-USD.P",     type: "PERP", price: 0, oiUsd: 0, oiBtc: 0, fund8h: 0, feed: "OFF" },
+        deribit_perp:   { name: "Deribit",       pair: "BTC-PERPETUAL", type: "PERP", price: 0, oiUsd: 0, fund8h: 0, ivPct: 0, feed: "OFF" },
+        kraken_spot:    { name: "Kraken Spot",   pair: "XBT/USD",       type: "SPOT", price: 0, feed: "OFF" },
+        kraken_perp:    { name: "Kraken Perp",   pair: "PF_XBTUSD",     type: "PERP", price: 0, oiUsd: 0, fund8h: 0, feed: "OFF" },
+      },
+      series: {
+        binance: { oi: [], funding: [], spotCvd: [], perpCvd: [] },
+        bybit:   { oi: [], funding: [], spotDeltaLive: 0, perpDeltaLive: 0 },
+        okx:     { oi: [], funding: [], spotDeltaMap: new Map(), perpDeltaMap: new Map() },
+        coinbase:{ spotDeltaLive: 0 },
+        bitget:  { perpDeltaLive: 0 },
+      },
+      watch: {},
+      onchain: { height: 0, fastFee: 0, halfFee: 0, hourFee: 0, txCount: 0, vsizeMb: 0, whales: new Map() },
+      liqTape: [], // { venue, coin, label, isLong, usd, amt, price, time }
+      highlightedLiqLine: null,
+      btcNews: new Map(),
+      altNews: new Map(),
+      corrobMem: [],
+      activePins: [],
+      selectedPinId: null,
+      btcFilter: "ALL",
+      altFilter: "ALL",
+      feeds: new Set(),
+    };
+
+    for (const c of COINS) {
+      app.candles[c] = [];
+      app.watch[c] = { price: 0, open24: 0, chg24: 0, beta: 1, alpha24: 0 };
+    }
+
+    // =========================================================================
+    // 1. CAUSAL QUANT KERNELS (Kalman, Timeframe-Scaled GK Vol, Entropy, Wilder RSI, CVD, Unswept Liqs)
+    // =========================================================================
+    function computeWilderRsiCausal(bars, period = 14) {
+      const n = bars.length;
+      const out = new Float64Array(n);
+      out.fill(50);
+      if (n <= period) return out;
+      let avgG = 0, avgL = 0;
+      for (let i = 1; i <= period; i++) {
+        const d = bars[i].close - bars[i - 1].close;
+        if (d > 0) avgG += d; else avgL -= d;
+      }
+      avgG /= period; avgL /= period;
+      out[period] = avgL <= 1e-12 ? (avgG <= 1e-12 ? 50 : 100) : (100 - 100 / (1 + avgG / avgL));
+      for (let i = period + 1; i < n; i++) {
+        const d = bars[i].close - bars[i - 1].close;
+        const g = d > 0 ? d : 0, l = d < 0 ? -d : 0;
+        avgG = (avgG * (period - 1) + g) / period;
+        avgL = (avgL * (period - 1) + l) / period;
+        out[i] = avgL <= 1e-12 ? (avgG <= 1e-12 ? 50 : 100) : (100 - 100 / (1 + avgG / avgL));
+      }
+      return out;
+    }
+
+    function computeRollingZCausal(arr, win = 24) {
+      if (!arr || arr.length < 5) return 0;
+      const k = arr.length - 1;
+      const st = Math.max(0, k - win);
+      const slice = arr.slice(st, k);
+      if (slice.length < 4) return 0;
+      const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
+      const std = Math.sqrt(Math.max(slice.reduce((a, v) => a + (v - mean) ** 2, 0) / slice.length, 1e-10));
+      return Math.max(-10, Math.min(10, (arr[k] - mean) / std));
+    }
+
+    function analyzeCandlesCausal(bars, tfMin = 60) {
+      if (!bars || !bars.length) return { fairSeries: [], gkVol: 0, entropy: 1, lastZ: 0, rsiSeries: [] };
+      const n = bars.length;
+      let mu = Math.log(Math.max(bars[0].close, 1e-8)), vel = 0;
+      let p00 = 1e-4, p01 = 0, p10 = 0, p11 = 1e-4, prevT = bars[0].time, lastZ = 0;
+      const fairSeries = [];
+      const gkVar = new Float64Array(n), sigBar = new Float64Array(n), states = new Int8Array(n);
+      const cCoeff = 2 * Math.log(2) - 1;
+
+      for (let k = 0; k < n; k++) {
+        const b = bars[k];
+        const dtHr = Math.min(Math.max((b.time - prevT) / 3600, 0.001), 24);
+        prevT = b.time;
+        const dec = Math.exp(-0.08 * dtHr);
+        const muP = mu + dtHr * vel, velP = dec * vel;
+        const fp00 = p00 + dtHr * p10, fp01 = p01 + dtHr * p11;
+        const fp10 = dec * p10, fp11 = dec * p11;
+        const p00P = fp00 + dtHr * fp01 + 1e-6 * dtHr, p01P = fp01 * dec;
+        const p10P = fp10 + dtHr * fp11, p11P = fp11 * dec + 2e-7 * dtHr;
+        const R = 1.5e-5, y = Math.log(Math.max(b.close, 1e-8)), nu = y - muP, S = p00P + R + 1e-12;
+        const k0 = p00P / S, k1 = p10P / S;
+        mu = muP + k0 * nu; vel = velP + k1 * nu;
+        const a0 = 1 - k0, b00 = a0 * p00P, b01 = a0 * p01P;
+        const b10 = -k1 * p00P + p10P, b11 = -k1 * p01P + p11P;
+        p00 = b00 * a0 + k0 * k0 * R + 1e-15;
+        p01 = -b00 * k1 + b01 + k0 * k1 * R; p10 = p01;
+        p11 = -b10 * k1 + b11 + k1 * k1 * R + 1e-15;
+        lastZ = Math.max(-15, Math.min(15, nu / Math.sqrt(S)));
+        b.kf_z = lastZ;
+        fairSeries.push({ time: b.time, value: Math.exp(mu) });
+
+        if (b.open > 0 && b.high >= b.low && b.low > 0 && b.close > 0) {
+          const hl = Math.log(b.high / b.low), co = Math.log(b.close / b.open);
+          gkVar[k] = Math.max(0.5 * hl * hl - cCoeff * co * co, 0);
+        }
+        const st = Math.max(0, k - 23);
+        let acc = 0; for (let j = st; j <= k; j++) acc += gkVar[j];
+        sigBar[k] = Math.sqrt(Math.max(acc / (k - st + 1), 1e-10));
+
+        const deadband = 0.0012 * Math.sqrt(tfMin / 60);
+        if (k > 0 && bars[k - 1].close > 0) {
+          const r = Math.log(b.close / bars[k - 1].close);
+          states[k] = r > deadband ? 1 : (r < -deadband ? -1 : 0);
+        }
+
+        if (k >= 1) {
+          const prevSig = Math.max(sigBar[k - 1], 1e-4);
+          b.sar = Math.max(-15, Math.min(15, Math.log(Math.max(b.close, 1e-8) / Math.max(b.open, 1e-8)) / prevSig));
+          const vs = Math.max(0, k - 24), vcnt = k - vs;
+          if (vcnt >= 4) {
+            let sv = 0; for (let j = vs; j < k; j++) sv += Math.max(bars[j].volume || 0, 0);
+            b.vol_mult = Math.max(b.volume || 0, 0) / (sv / vcnt + 1e-9);
+          } else b.vol_mult = 1;
+        } else { b.sar = 0; b.vol_mult = 1; }
+      }
+
+      const rsiArr = computeWilderRsiCausal(bars, 14);
+      const rsiSeries = bars.map((b, idx) => { b.rsi = rsiArr[idx]; return { time: b.time, value: rsiArr[idx] }; });
+
+      const est = Math.max(1, n - 24);
+      let cn = 0, cz = 0, cp = 0;
+      for (let j = est; j < n; j++) { if (states[j] < 0) cn++; else if (states[j] > 0) cp++; else cz++; }
+      const len = Math.max(n - est, 1);
+      const pn = cn / len, pz = cz / len, pp = cp / len;
+      const entropy = Math.max(0, Math.min(1, -(pn * Math.log(pn + 1e-12) + pz * Math.log(pz + 1e-12) + pp * Math.log(pp + 1e-12)) / Math.log(3)));
+      const barsPerYear = (365 * 1440) / Math.max(tfMin, 1);
+      return { fairSeries, gkVol: sigBar[n - 1] * Math.sqrt(barsPerYear) * 100, entropy, lastZ, rsiSeries };
+    }
+
+    function computeUnsweptLiquidationPools(bars, oiUsd, mmr = 0.004) {
+      if (!bars || bars.length < 8) return { spot: 0, shorts: [], longs: [] };
+      const spot = bars[bars.length - 1].close;
+      if (spot <= 0) return { spot: 0, shorts: [], longs: [] };
+      const n = bars.length;
+      const maxHiAfter = new Float64Array(n);
+      const minLoAfter = new Float64Array(n);
+      let rHi = bars[n - 1].high, rLo = bars[n - 1].low;
+      for (let i = n - 2; i >= 0; i--) {
+        maxHiAfter[i] = rHi; minLoAfter[i] = rLo;
+        if (bars[i].high > rHi) rHi = bars[i].high;
+        if (bars[i].low < rLo) rLo = bars[i].low;
+      }
+
+      const tiers = [[100, 0.14], [50, 0.28], [25, 0.34], [10, 0.24]];
+      const totVol = bars.reduce((a, b) => a + Math.max(b.volume || 0, 0), 0) + 1e-9;
+      const effOi = Math.max(oiUsd || 4e9, 5e8) * 0.22;
+      const step = Math.max(Math.round((spot * 0.0025) / 10) * 10, 25);
+      const sMap = new Map(), lMap = new Map();
+
+      for (let i = 0; i < n - 1; i++) {
+        const b = bars[i];
+        const vw = Math.max(b.volume || 0, 0) / totVol;
+        const rw = 0.55 + 0.45 * (i / Math.max(n - 1, 1));
+        const aHi = 0.5 * (b.high + b.close), aLo = 0.5 * (b.low + b.close);
+
+        for (const [lev, share] of tiers) {
+          const pShort = (aHi * (1 + 1 / lev)) / (1 + mmr);
+          if (pShort > spot * 1.001 && maxHiAfter[i] < pShort && pShort <= spot * 1.13) {
+            const bk = Math.round(pShort / step) * step;
+            const usd = effOi * vw * share * rw;
+            const cur = sMap.get(bk) || { price: bk, usd: 0, lev, maxW: 0 };
+            cur.usd += usd;
+            if (usd > cur.maxW) { cur.maxW = usd; cur.lev = lev; }
+            sMap.set(bk, cur);
+          }
+          const pLong = (aLo * (1 - 1 / lev)) / (1 - mmr);
+          if (pLong < spot * 0.999 && minLoAfter[i] > pLong && pLong >= spot * 0.87) {
+            const bk = Math.round(pLong / step) * step;
+            const usd = effOi * vw * share * rw;
+            const cur = lMap.get(bk) || { price: bk, usd: 0, lev, maxW: 0 };
+            cur.usd += usd;
+            if (usd > cur.maxW) { cur.maxW = usd; cur.lev = lev; }
+            lMap.set(bk, cur);
+          }
+        }
+      }
+
+      const shorts = Array.from(sMap.values()).sort((a, b) => b.usd - a.usd).slice(0, 4).sort((a, b) => b.price - a.price);
+      const longs = Array.from(lMap.values()).sort((a, b) => b.usd - a.usd).slice(0, 4).sort((a, b) => b.price - a.price);
+      const maxU = Math.max(...shorts.map(x => x.usd), ...longs.map(x => x.usd), 1);
+      shorts.forEach(x => { x.pct = ((x.price - spot) / spot) * 100; x.w = x.usd / maxU; });
+      longs.forEach(x => { x.pct = ((x.price - spot) / spot) * 100; x.w = x.usd / maxU; });
+      return { spot, shorts, longs };
+    }
+
+    // =========================================================================
+    // 2. ACTIVE TAB DATASET BUILDER (BINANCE vs ALL EXCHANGES vs COINBASE)
+    // =========================================================================
+    function getActiveBtcBars() {
+      if (app.activeCoin !== "BTC") return app.candles[app.activeCoin] || [];
+      if (app.activeTab === "COINBASE" && app.btcSpotCandles.coinbase.length) {
+        return app.btcSpotCandles.coinbase;
+      }
+      if (app.activeTab === "BINANCE") {
+        if (app.btcPerpCandles.binance.length) return app.btcPerpCandles.binance;
+        if (app.btcSpotCandles.binance.length) return app.btcSpotCandles.binance;
+      }
+      // ALL tab: composite or primary BTC bars
+      return app.btcSpotCandles.binance.length ? app.btcSpotCandles.binance
+        : (app.candles.BTC.length ? app.candles.BTC : app.btcSpotCandles.coinbase);
+    }
+
+    function buildActiveTabMetrics() {
+      const isBin = app.activeTab === "BINANCE";
+      const v = app.venues;
+
+      if (isBin) {
+        const oiSeries = app.series.binance.oi;
+        const oiUsd = v.binance_perp.oiUsd || (oiSeries.length ? oiSeries[oiSeries.length - 1].oi_usd : 0);
+        const oiBtc = v.binance_perp.oiBtc || (oiSeries.length ? oiSeries[oiSeries.length - 1].oi_btc : 0);
+        const bar24Idx = Math.max(0, oiSeries.length - Math.max(1, Math.round(1440 / app.tfMin)));
+        const oiChg24 = (oiSeries.length >= 4 && oiSeries[bar24Idx].oi_usd > 0)
+          ? ((oiUsd - oiSeries[bar24Idx].oi_usd) / oiSeries[bar24Idx].oi_usd) * 100 : 0;
+
+        const fSeries = app.series.binance.funding;
+        const fRate = v.binance_perp.fund8h !== 0 ? v.binance_perp.fund8h
+          : (fSeries.length ? fSeries[fSeries.length - 1].value : 0.01);
+        const fZ = computeRollingZCausal(fSeries.map(x => x.value), 24);
+        const markPx = v.binance_perp.markPx || v.binance_perp.price;
+        const idxPx = v.binance_perp.indexPx || v.binance_spot.price || markPx;
+        const basisBps = (markPx > 0 && idxPx > 0) ? ((markPx - idxPx) / idxPx) * 1e4 : 0;
+
+        const spotCvd = app.series.binance.spotCvd;
+        const perpCvd = app.series.binance.perpCvd;
+        const bars = getActiveBtcBars();
+        const { rsiSeries } = analyzeCandlesCausal(bars, app.tfMin);
+        const liqs = computeUnsweptLiquidationPools(bars, oiUsd, 0.004);
+
+        return {
+          modeLabel: "Binance Direct",
+          oiSeries, oiUsd, oiBtc, oiChg24,
+          fSeries, fRate, fZ, basisBps,
+          spotCvd, perpCvd,
+          rsiSeries, rsiNow: rsiSeries.length ? rsiSeries[rsiSeries.length - 1].value : 50,
+          liqs,
+          venueCount: (v.binance_spot.price > 0 ? 1 : 0) + (v.binance_perp.price > 0 || oiUsd > 0 ? 1 : 0),
+        };
+      }
+
+      // ALL EXCHANGES AGGREGATED METRICS
+      const sList = [app.series.binance.oi, app.series.bybit.oi, app.series.okx.oi].filter(s => s && s.length);
+      const allT = Array.from(new Set(sList.flatMap(s => s.map(p => p.time)))).sort((a, b) => a - b);
+      const maps = sList.map(s => new Map(s.map(p => [p.time, p.oi_usd])));
+      const lastKnown = new Float64Array(maps.length);
+      const extraOi = (v.bitget_perp.oiUsd || 0) + (v.hyperliquid.oiUsd || 0) + (v.deribit_perp.oiUsd || 0) + (v.kraken_perp.oiUsd || 0);
+
+      const aggOiSeries = [];
+      for (const t of allT.slice(-72)) {
+        let sum = 0;
+        maps.forEach((mp, idx) => {
+          if (mp.has(t)) lastKnown[idx] = mp.get(t);
+          sum += lastKnown[idx];
+        });
+        if (sum > 0) aggOiSeries.push({ time: t, oi_usd: sum + extraOi });
+      }
+
+      const perpVenues = [v.binance_perp, v.bybit_perp, v.okx_perp, v.bitget_perp, v.hyperliquid, v.deribit_perp, v.kraken_perp];
+      const liveOiTotal = perpVenues.reduce((a, x) => a + (x.oiUsd || 0), 0) || (aggOiSeries.length ? aggOiSeries[aggOiSeries.length - 1].oi_usd : 0);
+      const liveOiBtc = perpVenues.reduce((a, x) => a + (x.oiBtc || (x.price > 0 && x.oiUsd > 0 ? x.oiUsd / x.price : 0)), 0);
+
+      const bar24Idx = Math.max(0, aggOiSeries.length - Math.max(1, Math.round(1440 / app.tfMin)));
+      const oiChg24 = (aggOiSeries.length >= 4 && aggOiSeries[bar24Idx].oi_usd > 0)
+        ? ((aggOiSeries[aggOiSeries.length - 1].oi_usd - aggOiSeries[bar24Idx].oi_usd) / aggOiSeries[bar24Idx].oi_usd) * 100 : 0;
+
+      // OI-Weighted live funding rate across all active perp exchanges
+      let wFundNum = 0, wFundDen = 0;
+      for (const pv of perpVenues) {
+        if (pv.oiUsd > 0 && Number.isFinite(pv.fund8h)) {
+          wFundNum += pv.oiUsd * pv.fund8h;
+          wFundDen += pv.oiUsd;
+        }
+      }
+      const fList = [app.series.binance.funding, app.series.bybit.funding, app.series.okx.funding].filter(s => s && s.length);
+      const fTimes = Array.from(new Set(fList.flatMap(s => s.map(p => p.time)))).sort((a, b) => a - b);
+      const fMaps = fList.map(s => new Map(s.map(p => [p.time, p.value])));
+      const aggFundSeries = [];
+      for (const t of fTimes.slice(-48)) {
+        const vals = fMaps.map(m => m.get(t)).filter(val => val !== undefined);
+        if (vals.length) aggFundSeries.push({ time: t, value: vals.reduce((a, b) => a + b, 0) / vals.length });
+      }
+      const fRate = wFundDen > 0 ? (wFundNum / wFundDen) : (aggFundSeries.length ? aggFundSeries[aggFundSeries.length - 1].value : 0.01);
+      const fZ = computeRollingZCausal(aggFundSeries.map(x => x.value), 24);
+
+      const markPx = v.binance_perp.markPx || v.bybit_perp.markPx || v.okx_perp.price;
+      const spotRef = v.coinbase_spot.price || v.binance_spot.price || markPx;
+      const basisBps = (markPx > 0 && spotRef > 0) ? ((markPx - spotRef) / spotRef) * 1e4 : 0;
+
+      // Aggregated Spot CVD (Binance Spot + OKX Spot + Live Coinbase & Bybit Spot delta)
+      const baseSpot = app.series.binance.spotCvd;
+      let okxRunS = 0;
+      const aggSpotCvd = baseSpot.map((pt, i) => {
+        okxRunS += (app.series.okx.spotDeltaMap.get(pt.time) || 0);
+        const liveTail = i === baseSpot.length - 1 ? (app.series.coinbase.spotDeltaLive + app.series.bybit.spotDeltaLive) : 0;
+        return { time: pt.time, value: pt.value + okxRunS + liveTail };
+      });
+
+      // Aggregated Futures CVD (Binance Perp + OKX Perp + Live Bybit & Bitget Perp delta)
+      const basePerp = app.series.binance.perpCvd.length ? app.series.binance.perpCvd : baseSpot;
+      let okxRunP = 0;
+      const aggPerpCvd = basePerp.map((pt, i) => {
+        okxRunP += (app.series.okx.perpDeltaMap.get(pt.time) || 0);
+        const liveTail = i === basePerp.length - 1 ? (app.series.bybit.perpDeltaLive + app.series.bitget.perpDeltaLive) : 0;
+        return { time: pt.time, value: pt.value + okxRunP + liveTail };
+      });
+
+      // Composite Multi-Exchange BTC Candles for RSI
+      const refBars = getActiveBtcBars();
+      const cbMap = new Map(app.btcSpotCandles.coinbase.map(b => [b.time, b.close]));
+      const byMap = new Map(app.btcPerpCandles.bybit.map(b => [b.time, b.close]));
+      const compBars = refBars.map(b => {
+        const arr = [b.close];
+        if (cbMap.has(b.time)) arr.push(cbMap.get(b.time));
+        if (byMap.has(b.time)) arr.push(byMap.get(b.time));
+        const avgC = arr.reduce((a, x) => a + x, 0) / arr.length;
+        return { ...b, close: avgC };
+      });
+      const { rsiSeries } = analyzeCandlesCausal(compBars, app.tfMin);
+      const liqs = computeUnsweptLiquidationPools(refBars, liveOiTotal, 0.0045);
+
+      const liveVenueNames = getConnectedExchangeRootNames();
+      return {
+        modeLabel: `${liveVenueNames.length} Exchanges Aggregated`,
+        oiSeries: aggOiSeries, oiUsd: liveOiTotal, oiBtc: liveOiBtc, oiChg24,
+        fSeries: aggFundSeries, fRate, fZ, basisBps,
+        spotCvd: aggSpotCvd, perpCvd: aggPerpCvd,
+        rsiSeries, rsiNow: rsiSeries.length ? rsiSeries[rsiSeries.length - 1].value : 50,
+        liqs,
+        venueCount: liveVenueNames.length,
+      };
+    }
+
+    function getConnectedExchangeRootNames() {
+      const v = app.venues;
+      const roots = [];
+      if (v.binance_spot.price > 0 || v.binance_perp.price > 0 || v.binance_perp.oiUsd > 0) roots.push("Binance");
+      if (v.bybit_spot.price > 0 || v.bybit_perp.price > 0 || v.bybit_perp.oiUsd > 0) roots.push("Bybit");
+      if (v.okx_spot.price > 0 || v.okx_perp.price > 0 || v.okx_perp.oiUsd > 0) roots.push("OKX");
+      if (v.coinbase_spot.price > 0) roots.push("Coinbase");
+      if (v.bitget_perp.price > 0 || v.bitget_perp.oiUsd > 0) roots.push("Bitget");
+      if (v.hyperliquid.price > 0 || v.hyperliquid.oiUsd > 0) roots.push("Hyperliquid");
+      if (v.deribit_perp.price > 0 || v.deribit_perp.oiUsd > 0) roots.push("Deribit");
+      if (v.kraken_spot.price > 0 || v.kraken_perp.price > 0) roots.push("Kraken");
+      return roots;
+    }
+
+    // =========================================================================
+    // 3. CANVAS LINE CHART RENDERERS FOR PANELS 1, 2, 3, 5 & COINBASE PREMIUM
+    // =========================================================================
+    function prepHiDpiCanvas(id) {
+      const cvs = document.getElementById(id);
+      if (!cvs) return null;
+      const rect = cvs.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(Math.floor(rect.width), 280);
+      const h = Math.max(Math.floor(rect.height), 120);
+      if (cvs.width !== w * dpr || cvs.height !== h * dpr) {
+        cvs.width = w * dpr;
+        cvs.height = h * dpr;
+      }
+      const ctx = cvs.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      return { ctx, w, h };
+    }
+
+    function drawSingleLineChart(canvasId, series, valKey, strokeColor, fillTop, fmtAxis) {
+      const pack = prepHiDpiCanvas(canvasId);
+      if (!pack) return;
+      const { ctx, w, h } = pack;
+      if (!series || series.length < 2) {
+        ctx.fillStyle = "#64748b"; ctx.font = "11.5px ui-monospace, monospace";
+        ctx.fillText("Syncing live exchange series...", 14, h / 2);
+        return;
+      }
+      const vals = series.map(p => +p[valKey] || 0);
+      let lo = Math.min(...vals), hi = Math.max(...vals);
+      const pad = Math.max((hi - lo) * 0.14, Math.abs(hi) * 0.004, 1e-6);
+      lo -= pad; hi += pad;
+      const span = Math.max(hi - lo, 1e-9);
+      const padL = 10, padR = 56, padT = 12, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148,163,184,0.10)";
+      ctx.lineWidth = 1;
+      for (const frac of [0.15, 0.5, 0.85]) {
+        const y = padT + frac * ph;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+      }
+
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+      grad.addColorStop(0, fillTop);
+      grad.addColorStop(1, "rgba(6, 9, 19, 0.0)");
+
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = padL + (i / (vals.length - 1)) * pw;
+        const y = padT + ph - ((v - lo) / span) * ph;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      const lastX = padL + pw;
+      const lastY = padT + ph - ((vals[vals.length - 1] - lo) / span) * ph;
+      ctx.lineTo(lastX, padT + ph);
+      ctx.lineTo(padL, padT + ph);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Live endpoint dot
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = strokeColor;
+      ctx.fill();
+
+      // Y-axis labels
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText(fmtAxis(hi - pad), w - padR + 4, padT + 9);
+      ctx.fillText(fmtAxis(lo + pad), w - padR + 4, padT + ph);
+
+      // Start / End timestamps
+      const t0 = new Date(series[0].time * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const t1 = new Date(series[series.length - 1].time * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      ctx.fillStyle = "#64748b";
+      ctx.fillText(t0, padL, h - 4);
+      ctx.fillText(t1, Math.max(padL + 50, w - padR - 36), h - 4);
+    }
+
+    function drawFundingChart(canvasId, series) {
+      const pack = prepHiDpiCanvas(canvasId);
+      if (!pack) return;
+      const { ctx, w, h } = pack;
+      if (!series || series.length < 2) {
+        ctx.fillStyle = "#64748b"; ctx.font = "11.5px ui-monospace, monospace";
+        ctx.fillText("Syncing live funding history...", 14, h / 2);
+        return;
+      }
+      const vals = series.map(p => +p.value || 0);
+      const maxAbs = Math.max(...vals.map(v => Math.abs(v)), 0.012) * 1.18;
+      const padL = 10, padR = 56, padT = 12, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const zeroY = padT + ph / 2;
+
+      ctx.strokeStyle = "rgba(148,163,184,0.28)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Histogram bars + continuous funding trend line
+      const step = pw / vals.length;
+      const bw = Math.max(step * 0.52, 2.5);
+      vals.forEach((v, i) => {
+        const x = padL + i * step;
+        const bh = (Math.abs(v) / maxAbs) * (ph * 0.46);
+        ctx.fillStyle = v >= 0 ? "rgba(16, 185, 129, 0.35)" : "rgba(244, 63, 94, 0.35)";
+        ctx.fillRect(x, v >= 0 ? zeroY - bh : zeroY, bw, Math.max(bh, 1.5));
+      });
+
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = padL + (i / (vals.length - 1)) * pw;
+        const y = zeroY - (v / maxAbs) * (ph * 0.46);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      const lastV = vals[vals.length - 1];
+      ctx.strokeStyle = lastV >= 0 ? "#10b981" : "#f43f5e";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText("+" + maxAbs.toFixed(3) + "%", w - padR + 4, padT + 9);
+      ctx.fillText("0.000%", w - padR + 4, zeroY + 3);
+      ctx.fillText("-" + maxAbs.toFixed(3) + "%", w - padR + 4, padT + ph);
+    }
+
+    function drawDualCvdLineChart(canvasId, spotSeries, perpSeries, dualScale) {
+      const pack = prepHiDpiCanvas(canvasId);
+      if (!pack) return;
+      const { ctx, w, h } = pack;
+      if ((!spotSeries || spotSeries.length < 2) && (!perpSeries || perpSeries.length < 2)) {
+        ctx.fillStyle = "#64748b"; ctx.font = "11.5px ui-monospace, monospace";
+        ctx.fillText("Syncing Spot & Futures Taker CVD...", 14, h / 2);
+        return;
+      }
+      const sRaw = (spotSeries || []).slice(-96);
+      const pRaw = (perpSeries || []).slice(-96);
+      // Re-anchor both CVDs to 0 at left edge of visible window so cumulative slopes are cleanly comparable
+      const s0 = sRaw.length ? sRaw[0].value : 0;
+      const p0 = pRaw.length ? pRaw[0].value : 0;
+      const sVals = sRaw.map(x => x.value - s0);
+      const pVals = pRaw.map(x => x.value - p0);
+
+      const padL = 10, padR = 56, padT = 12, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+
+      let sLo = Math.min(...(sVals.length ? sVals : [0]), 0), sHi = Math.max(...(sVals.length ? sVals : [0]), 0);
+      let pLo = Math.min(...(pVals.length ? pVals : [0]), 0), pHi = Math.max(...(pVals.length ? pVals : [0]), 0);
+      if (!dualScale) {
+        const gLo = Math.min(sLo, pLo), gHi = Math.max(sHi, pHi);
+        sLo = pLo = gLo; sHi = pHi = gHi;
+      }
+      const sPad = Math.max((sHi - sLo) * 0.12, 5), pPad = Math.max((pHi - pLo) * 0.12, 5);
+      sLo -= sPad; sHi += sPad; pLo -= pPad; pHi += pPad;
+
+      // Zero baseline for Spot
+      const zeroY = padT + ph - ((0 - sLo) / Math.max(sHi - sLo, 1e-6)) * ph;
+      ctx.strokeStyle = "rgba(148,163,184,0.22)";
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Futures CVD Line (#38bdf8)
+      if (pVals.length >= 2) {
+        ctx.beginPath();
+        pVals.forEach((v, i) => {
+          const x = padL + (i / (pVals.length - 1)) * pw;
+          const y = padT + ph - ((v - pLo) / Math.max(pHi - pLo, 1e-6)) * ph;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+      }
+
+      // Draw Spot CVD Line (#10b981)
+      if (sVals.length >= 2) {
+        ctx.beginPath();
+        sVals.forEach((v, i) => {
+          const x = padL + (i / (sVals.length - 1)) * pw;
+          const y = padT + ph - ((v - sLo) / Math.max(sHi - sLo, 1e-6)) * ph;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+      }
+
+      const fmtBtc = (v) => (v >= 0 ? "+" : "") + (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + "k" : Math.round(v));
+      ctx.font = "10px ui-monospace, monospace";
+      if (sVals.length) {
+        ctx.fillStyle = "#10b981";
+        ctx.fillText("S:" + fmtBtc(sVals[sVals.length - 1]), w - padR + 3, padT + 12);
+      }
+      if (pVals.length) {
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("F:" + fmtBtc(pVals[pVals.length - 1]), w - padR + 3, padT + ph - 2);
+      }
+    }
+
+    function drawRsiChart(canvasId, rsiSeries) {
+      const pack = prepHiDpiCanvas(canvasId);
+      if (!pack) return;
+      const { ctx, w, h } = pack;
+      if (!rsiSeries || rsiSeries.length < 15) {
+        ctx.fillStyle = "#64748b"; ctx.font = "11.5px ui-monospace, monospace";
+        ctx.fillText("Syncing Wilder RSI(14)...", 14, h / 2);
+        return;
+      }
+      const slice = rsiSeries.slice(-96);
+      const padL = 10, padR = 40, padT = 10, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const yOf = (val) => padT + ph - (Math.max(0, Math.min(100, val)) / 100) * ph;
+
+      // Shaded 30..70 channel
+      ctx.fillStyle = "rgba(139, 92, 246, 0.07)";
+      ctx.fillRect(padL, yOf(70), pw, yOf(30) - yOf(70));
+
+      for (const [lvl, col] of [[70, "rgba(244,63,94,0.45)"], [50, "rgba(148,163,184,0.25)"], [30, "rgba(16,185,129,0.45)"]]) {
+        const y = yOf(lvl);
+        ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace";
+        ctx.fillText(String(lvl), w - padR + 6, y + 3);
+      }
+
+      ctx.beginPath();
+      slice.forEach((p, i) => {
+        const x = padL + (i / (slice.length - 1)) * pw;
+        const y = yOf(p.value);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      const lastVal = slice[slice.length - 1].value;
+      const col = lastVal >= 70 ? "#f43f5e" : (lastVal <= 30 ? "#10b981" : "#a78bfa");
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      const lx = padL + pw, ly = yOf(lastVal);
+      ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+    }
+
+    function drawCoinbasePremiumChart() {
+      const pack = prepHiDpiCanvas("cbPremCanvas");
+      if (!pack) return;
+      const { ctx, w, h } = pack;
+      const cbBars = app.btcSpotCandles.coinbase;
+      const binBars = app.btcSpotCandles.binance;
+      if (!cbBars.length || !binBars.length) {
+        ctx.fillStyle = "#64748b"; ctx.font = "11.5px ui-monospace, monospace";
+        ctx.fillText("Syncing Coinbase BTC-USD & Binance BTCUSDT...", 14, h / 2);
+        return;
+      }
+      const bMap = new Map(binBars.map(b => [b.time, b.close]));
+      const pts = [];
+      for (const cb of cbBars) {
+        if (bMap.has(cb.time)) {
+          pts.push({ time: cb.time, diff: cb.close - bMap.get(cb.time) });
+        }
+      }
+      if (pts.length < 2) return;
+      const maxAbs = Math.max(...pts.map(p => Math.abs(p.diff)), 15) * 1.15;
+      const padL = 10, padR = 54, padT = 12, padB = 18;
+      const pw = w - padL - padR, ph = h - padT - padB;
+      const zeroY = padT + ph / 2;
+
+      ctx.strokeStyle = "rgba(148,163,184,0.32)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = padL + (i / (pts.length - 1)) * pw;
+        const y = zeroY - (p.diff / maxAbs) * (ph * 0.45);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      const lastD = pts[pts.length - 1].diff;
+      ctx.strokeStyle = lastD >= 0 ? "#10b981" : "#f43f5e";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText("+$" + maxAbs.toFixed(0), w - padR + 4, padT + 10);
+      ctx.fillText("$0", w - padR + 4, zeroY + 3);
+      ctx.fillText("-$" + maxAbs.toFixed(0), w - padR + 4, padT + ph);
+    }
+
+    // =========================================================================
+    // 4. MASTER UI RENDERERS FOR TABS, 1..5 PANELS & COINBASE MATRIX
+    // =========================================================================
+    function renderVenueStatusStrip() {
+      const roots = [
+        ["Binance", app.venues.binance_spot.price > 0 || app.venues.binance_perp.price > 0 || app.venues.binance_perp.oiUsd > 0],
+        ["Coinbase", app.venues.coinbase_spot.price > 0],
+        ["Bybit", app.venues.bybit_spot.price > 0 || app.venues.bybit_perp.price > 0 || app.venues.bybit_perp.oiUsd > 0],
+        ["OKX", app.venues.okx_spot.price > 0 || app.venues.okx_perp.price > 0 || app.venues.okx_perp.oiUsd > 0],
+        ["Bitget", app.venues.bitget_perp.price > 0 || app.venues.bitget_perp.oiUsd > 0],
+        ["Hyperliquid", app.venues.hyperliquid.price > 0 || app.venues.hyperliquid.oiUsd > 0],
+        ["Deribit", app.venues.deribit_perp.price > 0 || app.venues.deribit_perp.oiUsd > 0],
+        ["Kraken", app.venues.kraken_spot.price > 0 || app.venues.kraken_perp.price > 0],
+      ];
+      const liveCnt = roots.filter(r => r[1]).length;
+      document.getElementById("tabPillAll").textContent = `${liveCnt}/8 VENUES`;
+
+      const cbPx = app.venues.coinbase_spot.price;
+      const binPx = app.venues.binance_spot.price || app.venues.binance_perp.price;
+      if (cbPx > 0 && binPx > 0) {
+        const diff = cbPx - binPx;
+        document.getElementById("tabPillCb").textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(1)}`;
+      }
+
+      document.getElementById("venueChipsBox").innerHTML = roots.map(([name, ok]) =>
+        `<span class="vchip ${ok ? "live" : ""}"><span class="vchip-dot"></span>${name}</span>`
+      ).join("");
+
+      const txt = app.activeTab === "BINANCE"
+        ? "Mode: BINANCE Exact BTC Spot + USD-M Futures (1–5 Live Metrics)"
+        : (app.activeTab === "ALL"
+          ? `Mode: ALL EXCHANGES Aggregated (${liveCnt} Live Venues Combined)`
+          : `Mode: COINBASE BTC-USD vs Global Exchanges (${liveCnt} Venues Live)`);
+      document.getElementById("venueSummaryTxt").textContent = txt;
+    }
+
+    function renderQuantPanels1to5() {
+      const wrap5 = document.getElementById("sec-quant");
+      const wrapCb = document.getElementById("sec-coinbase-view");
+      renderVenueStatusStrip();
+
+      if (app.activeTab === "COINBASE") {
+        wrap5.style.display = "none";
+        wrapCb.style.display = "flex";
+        renderCoinbaseComparisonTab();
+        return;
+      }
+
+      wrap5.style.display = "flex";
+      wrapCb.style.display = "none";
+      wrap5.classList.toggle("all-mode", app.activeTab === "ALL");
+
+      const m = buildActiveTabMetrics();
+      const scopeTxt = app.activeTab === "BINANCE" ? "Binance" : `All Exchanges · ${m.venueCount} Venues`;
+
+      // 1. OPEN INTEREST LINE CHART
+      document.getElementById("q1Title").textContent = `1. Open Interest (${scopeTxt})`;
+      document.getElementById("q1Val").textContent = m.oiUsd > 0 ? "$" + (m.oiUsd / 1e9).toFixed(2) + "B" : "$--";
+      document.getElementById("q1Meta").innerHTML =
+        `24h ΔOI: <b class="${m.oiChg24 >= 0 ? "up" : "dn"}">${m.oiChg24 >= 0 ? "+" : ""}${m.oiChg24.toFixed(2)}%</b><br/>` +
+        `Size: ${m.oiBtc > 0 ? Math.round(m.oiBtc).toLocaleString() + " BTC" : "Live USD"}`;
+      document.getElementById("q1Badge").textContent = m.oiChg24 >= 1 ? "OI EXPANDING" : (m.oiChg24 <= -1 ? "DELEVERAGING" : "STABLE OI");
+      if (app.activeTab === "ALL") {
+        const parts = [];
+        if (app.venues.binance_perp.oiUsd > 0) parts.push("Bin $" + (app.venues.binance_perp.oiUsd / 1e9).toFixed(1) + "B");
+        if (app.venues.bybit_perp.oiUsd > 0) parts.push("Byb $" + (app.venues.bybit_perp.oiUsd / 1e9).toFixed(1) + "B");
+        if (app.venues.okx_perp.oiUsd > 0) parts.push("OKX $" + (app.venues.okx_perp.oiUsd / 1e9).toFixed(1) + "B");
+        if (app.venues.bitget_perp.oiUsd > 0) parts.push("Bgt $" + (app.venues.bitget_perp.oiUsd / 1e9).toFixed(1) + "B");
+        if (app.venues.hyperliquid.oiUsd > 0) parts.push("HL $" + (app.venues.hyperliquid.oiUsd / 1e9).toFixed(1) + "B");
+        document.getElementById("q1FootLeft").textContent = parts.slice(0, 4).join(" · ") || "Multi-Exchange OI Line";
+      } else {
+        document.getElementById("q1FootLeft").textContent = "Binance BTCUSDT Perp Open Interest Line";
+      }
+      drawSingleLineChart("oiLineCanvas", m.oiSeries, "oi_usd", "#06b6d4", "rgba(6, 182, 212, 0.30)", (v) => "$" + (v / 1e9).toFixed(2) + "B");
+
+      // 2. FUNDING RATE
+      document.getElementById("q2Title").textContent = `2. Funding Rate (${scopeTxt})`;
+      const q2El = document.getElementById("q2Val");
+      q2El.textContent = (m.fRate >= 0 ? "+" : "") + m.fRate.toFixed(4) + "%";
+      q2El.style.color = m.fRate >= 0 ? "var(--up)" : "var(--down)";
+      const apr = m.fRate * 3 * 365;
+      document.getElementById("q2Meta").innerHTML =
+        `APR: ${apr >= 0 ? "+" : ""}${apr.toFixed(1)}% · Z: ${m.fZ >= 0 ? "+" : ""}${m.fZ.toFixed(1)}σ<br/>` +
+        `Spot-Perp Basis: ${m.basisBps >= 0 ? "+" : ""}${m.basisBps.toFixed(1)} bps`;
+      document.getElementById("q2Badge").textContent = m.fRate >= 0.025 ? "CROWDED LONGS" : (m.fRate <= -0.005 ? "SHORT SQUEEZE RISK" : "BALANCED CARRY");
+      if (app.activeTab === "ALL") {
+        const fp = [];
+        if (app.venues.binance_perp.price > 0) fp.push(`Bin ${app.venues.binance_perp.fund8h.toFixed(3)}%`);
+        if (app.venues.bybit_perp.price > 0) fp.push(`Byb ${app.venues.bybit_perp.fund8h.toFixed(3)}%`);
+        if (app.venues.okx_perp.price > 0) fp.push(`OKX ${app.venues.okx_perp.fund8h.toFixed(3)}%`);
+        if (app.venues.hyperliquid.price > 0) fp.push(`HL ${app.venues.hyperliquid.fund8h.toFixed(3)}%`);
+        document.getElementById("q2FootLeft").textContent = fp.slice(0, 4).join(" · ") || "OI-Weighted 8H Funding";
+      } else {
+        document.getElementById("q2FootLeft").textContent = "Binance 8H Funding Rate & Mark-Index Basis";
+      }
+      drawFundingChart("fundLineCanvas", m.fSeries);
+
+      // 3. CVD (SPOT & FUTURES) LINE CHART
+      document.getElementById("q3Title").textContent = `3. CVD — Spot & Futures (${app.activeTab === "BINANCE" ? "Binance" : "Multi-Venue"})`;
+      const sArr = m.spotCvd, pArr = m.perpCvd;
+      const sNet = sArr.length >= 2 ? (sArr[sArr.length - 1].value - sArr[Math.max(0, sArr.length - 24)].value) : 0;
+      const pNet = pArr.length >= 2 ? (pArr[pArr.length - 1].value - pArr[Math.max(0, pArr.length - 24)].value) : 0;
+      const fmtDelta = (v) => (v >= 0 ? "+" : "") + Math.round(v).toLocaleString() + " BTC";
+      document.getElementById("q3SpotVal").textContent = "24b Spot: " + fmtDelta(sNet);
+      document.getElementById("q3PerpVal").textContent = "Fut: " + fmtDelta(pNet);
+
+      let flowReg = "SYNCHRONIZED";
+      if (sNet > 50 && pNet < -50) flowReg = "SPOT ABSORPTION (BULL)";
+      else if (sNet < -50 && pNet > 50) flowReg = "PERP FROTH / SPOT SELL";
+      else if (sNet > 50 && pNet > 50) flowReg = "SPOT + PERP BUYING";
+      else if (sNet < -50 && pNet < -50) flowReg = "BROAD DISTRIBUTION";
+      document.getElementById("q3Badge").textContent = flowReg;
+      drawDualCvdLineChart("cvdLineCanvas", sArr, pArr, app.cvdDualScale);
+
+      // 4. LIQUIDATION LEVELS + LIVE STREAM
+      document.getElementById("q4Title").textContent = `4. Liquidation Levels (${scopeTxt})`;
+      renderLiquidationPanel4(m.liqs);
+
+      // 5. RSI (14) LINE CHART
+      document.getElementById("q5Title").textContent = `5. RSI — Wilder 14 (${scopeTxt})`;
+      const rNow = m.rsiNow;
+      const q5El = document.getElementById("q5Val");
+      q5El.textContent = rNow.toFixed(1);
+      q5El.style.color = rNow >= 70 ? "var(--down)" : (rNow <= 30 ? "var(--up)" : "#c4b5fd");
+      document.getElementById("q5Badge").textContent =
+        rNow >= 70 ? "OVERBOUGHT (>70)" : (rNow <= 30 ? "OVERSOLD (<30)" : (rNow >= 50 ? "BULLISH MOMENTUM" : "BEARISH MOMENTUM"));
+
+      if (app.activeTab === "ALL") {
+        const rBin = app.btcPerpCandles.binance.length ? (app.btcPerpCandles.binance[app.btcPerpCandles.binance.length - 1].rsi || 50).toFixed(1) : "--";
+        const rCb = app.btcSpotCandles.coinbase.length ? (app.btcSpotCandles.coinbase[app.btcSpotCandles.coinbase.length - 1].rsi || 50).toFixed(1) : "--";
+        const rByb = app.btcPerpCandles.bybit.length ? (app.btcPerpCandles.bybit[app.btcPerpCandles.bybit.length - 1].rsi || 50).toFixed(1) : "--";
+        document.getElementById("q5FootLeft").textContent = `Bin RSI ${rBin} · CB RSI ${rCb} · Byb RSI ${rByb}`;
+      } else {
+        const tfLbl = app.tfMin === 15 ? "15M" : (app.tfMin === 240 ? "4H" : "1H");
+        document.getElementById("q5FootLeft").textContent = `Binance BTCUSDT ${tfLbl} Causal Wilder RSI(14)`;
+      }
+      drawRsiChart("rsiLineCanvas", m.rsiSeries);
+    }
+
+    function renderLiquidationPanel4(liqs) {
+      const box = document.getElementById("liqLadderBox");
+      if (!liqs || !liqs.spot) {
+        box.innerHTML = `<div style="color:var(--muted);font-family:var(--mono);font-size:11.5px;padding:10px;">Waiting for BTC candles &amp; OI...</div>`;
+      } else {
+        const fmtUsd = (u) => u >= 1e6 ? "$" + (u / 1e6).toFixed(1) + "M" : "$" + Math.round(u / 1e3) + "K";
+        const sRows = liqs.shorts.map(x => `
+          <div class="liq-lvl-row" data-liqpx="${x.price.toFixed(1)}" data-liqside="SHORT LIQ (${x.lev}x)">
+            <div class="liq-bar-fill short" style="width:${Math.round(x.w * 100)}%;"></div>
+            <span style="color:#fda4af;font-weight:800;z-index:1;">SHORT ${x.lev}x · $${Math.round(x.price).toLocaleString()}</span>
+            <span style="color:#cbd5e1;z-index:1;">+${x.pct.toFixed(2)}% · <b>${fmtUsd(x.usd)}</b></span>
+          </div>
+        `).join("");
+        const lRows = liqs.longs.map(x => `
+          <div class="liq-lvl-row" data-liqpx="${x.price.toFixed(1)}" data-liqside="LONG LIQ (${x.lev}x)">
+            <div class="liq-bar-fill long" style="width:${Math.round(x.w * 100)}%;"></div>
+            <span style="color:#6ee7b7;font-weight:800;z-index:1;">LONG ${x.lev}x · $${Math.round(x.price).toLocaleString()}</span>
+            <span style="color:#cbd5e1;z-index:1;">${x.pct.toFixed(2)}% · <b>${fmtUsd(x.usd)}</b></span>
+          </div>
+        `).join("");
+        box.innerHTML =
+          (sRows || `<div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">Near ATH/High — overhead short pools swept</div>`) +
+          `<div class="liq-spot-divider">⚡ LIVE BTC SPOT $${liqs.spot.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>` +
+          (lRows || `<div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);">Downside long pools swept</div>`);
+      }
+
+      const streamLbl = document.getElementById("liqStreamLbl");
+      streamLbl.textContent = app.activeTab === "BINANCE" ? "BINANCE BTC FORCE-ORDERS" : "ALL EXCHANGES BTC LIQUIDATIONS";
+      const relevant = app.liqTape.filter(item =>
+        item.coin === "BTC" && (app.activeTab === "ALL" || item.venue === "Binance")
+      );
+      const sBox = document.getElementById("liqPanelStream");
+      if (relevant.length) {
+        sBox.innerHTML = relevant.slice(0, 18).map(r => `
+          <div class="liq-live-item">
+            <span style="color:${r.isLong ? "#fda4af" : "#6ee7b7"};font-weight:800;">${esc(r.venue)} ${r.isLong ? "LONG" : "SHORT"}</span>
+            <span style="color:#cbd5e1;">@$${Math.round(r.price).toLocaleString()}</span>
+            <strong style="color:${r.isLong ? "var(--down)" : "var(--up)"};">${esc(r.amt)}</strong>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderCoinbaseComparisonTab() {
+      const v = app.venues;
+      const cbPx = v.coinbase_spot.price;
+      const binPx = v.binance_spot.price || v.binance_perp.price;
+
+      document.getElementById("cbHeroPx").textContent = cbPx > 0
+        ? "$" + cbPx.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "Syncing...";
+      document.getElementById("cbHeroSub").textContent =
+        `24h Change: ${v.coinbase_spot.chg24 >= 0 ? "+" : ""}${v.coinbase_spot.chg24.toFixed(2)}% · Feed: ${v.coinbase_spot.feed}`;
+
+      if (cbPx > 0 && binPx > 0) {
+        const diff = cbPx - binPx;
+        const bps = (diff / binPx) * 1e4;
+        const el = document.getElementById("cbPremVal");
+        el.textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)} (${bps >= 0 ? "+" : ""}${bps.toFixed(1)} bps)`;
+        el.style.color = diff >= 0 ? "var(--up)" : "var(--down)";
+        document.getElementById("cbChartVal").textContent = `${diff >= 0 ? "+" : "-"}$${Math.abs(diff).toFixed(2)}`;
+        document.getElementById("cbChartVal").style.color = diff >= 0 ? "var(--up)" : "var(--down)";
+        document.getElementById("cbFlowBadge").textContent =
+          bps >= 3 ? "US SPOT BUYING PREMIUM" : (bps <= -3 ? "US SPOT DISCOUNT / SELLING" : "PARITY / NEUTRAL");
+      }
+
+      const rows = Object.values(v).filter(x => x.price > 0);
+      document.getElementById("cbLiveCountTag").textContent = `${rows.length} Markets Live`;
+
+      if (rows.length >= 2) {
+        const pxs = rows.map(r => r.price);
+        const disp = Math.max(...pxs) - Math.min(...pxs);
+        document.getElementById("cbDispVal").textContent = "$" + disp.toFixed(2) + " Spread";
+      }
+
+      const tbody = document.getElementById("cbExchangeTbody");
+      if (!rows.length) return;
+      const ordered = [
+        v.coinbase_spot, v.binance_spot, v.binance_perp, v.bybit_spot, v.bybit_perp,
+        v.okx_spot, v.okx_perp, v.kraken_spot, v.kraken_perp, v.hyperliquid, v.deribit_perp, v.bitget_perp,
+      ].filter(x => x.price > 0);
+
+      tbody.innerHTML = ordered.map(item => {
+        const isCb = item.name === "Coinbase";
+        const diff = cbPx > 0 ? (cbPx - item.price) : 0;
+        const bps = (cbPx > 0 && item.price > 0) ? (diff / item.price) * 1e4 : 0;
+        const diffCls = Math.abs(diff) < 0.05 ? "" : (diff > 0 ? "up" : "dn");
+        return `
+          <tr class="${isCb ? "cb-row" : ""}">
+            <td><strong>${esc(item.name)}</strong></td>
+            <td>${esc(item.pair)}</td>
+            <td><span class="mtype ${item.type === "SPOT" ? "spot" : "perp"}">${item.type}</span></td>
+            <td style="font-weight:800;">$${item.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            <td class="${diffCls}">${isCb ? "BENCHMARK" : (diff >= 0 ? "+$" : "-$") + Math.abs(diff).toFixed(2)}</td>
+            <td class="${diffCls}">${isCb ? "0.0 bps" : (bps >= 0 ? "+" : "") + bps.toFixed(1) + " bps"}</td>
+            <td style="color:${item.feed.includes("WS") ? "#34d399" : "#93c5fd"};font-weight:700;">${esc(item.feed)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      drawCoinbasePremiumChart();
+    }
+
+    // =========================================================================
+    // 5. MAIN LIGHTWEIGHT CHART + PINS + REGIME HEADER
+    // =========================================================================
+    let chart = null, candleSeries = null, kalmanSeries = null, refLines = [];
+
+    function initMainChart() {
+      const wrap = document.getElementById("candleWrap");
+      if (!window.LightweightCharts) return;
+      wrap.innerHTML = "";
+      chart = LightweightCharts.createChart(wrap, {
+        layout: { background: { color: "#090d1b" }, textColor: "#94a3b8", fontFamily: "ui-monospace, monospace" },
+        grid: { vertLines: { color: "rgba(148,163,184,0.06)" }, horzLines: { color: "rgba(148,163,184,0.07)" } },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        rightPriceScale: { borderColor: "rgba(148,163,184,0.14)" },
+        timeScale: { borderColor: "rgba(148,163,184,0.14)", timeVisible: true, secondsVisible: false, rightOffset: 7 },
+        width: wrap.clientWidth,
+        height: 355,
+      });
+      candleSeries = chart.addCandlestickSeries({
+        upColor: "#22c55e", downColor: "#f43f5e",
+        borderUpColor: "#22c55e", borderDownColor: "#f43f5e",
+        wickUpColor: "#22c55e", wickDownColor: "#f43f5e",
+      });
+      kalmanSeries = chart.addLineSeries({
+        color: "#eab308", lineWidth: 2, priceLineVisible: false, lastValueVisible: false,
+      });
+      chart.timeScale().subscribeVisibleLogicalRangeChange(() => positionPinOverlay());
+      new ResizeObserver(() => {
+        if (chart) { chart.applyOptions({ width: wrap.clientWidth }); positionPinOverlay(); }
+        renderQuantPanels1to5();
+      }).observe(wrap);
+    }
+
+    function updateReferenceLevels(bars) {
+      if (!candleSeries || bars.length < 6) return;
+      for (const pl of refLines) { try { candleSeries.removePriceLine(pl); } catch (_) {} }
+      refLines = [];
+
+      const bars24 = bars.slice(-Math.max(6, Math.round(1440 / app.tfMin)));
+      const prevSlice = bars.slice(-Math.max(12, Math.round(2880 / app.tfMin)), -bars24.length);
+      const h24 = Math.max(...bars24.map(b => b.high));
+      const o24 = bars24[0].open;
+      const prevH = prevSlice.length ? Math.max(...prevSlice.map(b => b.high)) : h24;
+      const prevL = prevSlice.length ? Math.min(...prevSlice.map(b => b.low)) : Math.min(...bars24.map(b => b.low));
+
+      for (const [price, color] of [
+        [prevH, "rgba(147,197,253,0.45)"],
+        [h24, "rgba(148,163,184,0.38)"],
+        [o24, "rgba(148,163,184,0.32)"],
+        [prevL, "rgba(148,163,184,0.32)"],
+      ]) {
+        refLines.push(candleSeries.createPriceLine({
+          price, color, lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: false, title: "",
+        }));
+      }
+      if (app.highlightedLiqLine && app.activeCoin === "BTC") {
+        refLines.push(candleSeries.createPriceLine({
+          price: app.highlightedLiqLine.price,
+          color: "#fde047",
+          lineWidth: 2,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: app.highlightedLiqLine.title,
+        }));
+      }
+
+      const dec = h24 < 10 ? 3 : 0;
+      const fmt = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      document.getElementById("refPills").innerHTML = `
+        <span class="ref-pill hi">↑ Prev H ${fmt(prevH)}</span>
+        <span class="ref-pill">24h H ${fmt(h24)}</span>
+        <span class="ref-pill">24h open ${fmt(o24)}</span>
+        <span class="ref-pill">Prev L ${fmt(prevL)}</span>
+      `;
+    }
+
+    function updateBetasAndRegime() {
+      const btcBars = getActiveBtcBars();
+      if (!btcBars || btcBars.length < 10) return;
+      const bMap = new Map(btcBars.map(b => [b.time, b.close]));
+      const { gkVol, entropy, lastZ } = analyzeCandlesCausal(btcBars, app.tfMin);
+      const barsPer24h = Math.max(4, Math.round(1440 / app.tfMin));
+
+      for (const coin of COINS) {
+        const bars = coin === "BTC" ? btcBars : app.candles[coin];
+        if (!bars || bars.length < 6) continue;
+        const latest = bars[bars.length - 1];
+        const open24 = bars[Math.max(0, bars.length - barsPer24h)].open;
+        app.watch[coin].price = latest.close;
+        app.watch[coin].open24 = open24;
+        app.watch[coin].chg24 = ((latest.close - open24) / Math.max(open24, 1e-8)) * 100;
+
+        if (coin === "BTC") { app.watch[coin].beta = 1; app.watch[coin].alpha24 = 0; continue; }
+        const ra = [], rb = [];
+        for (let i = Math.max(1, bars.length - barsPer24h - 1); i < bars.length; i++) {
+          const b1 = bMap.get(bars[i].time), b0 = bMap.get(bars[i - 1].time);
+          if (b1 && b0 && b0 > 0 && bars[i - 1].close > 0) {
+            ra.push(Math.log(bars[i].close / bars[i - 1].close));
+            rb.push(Math.log(b1 / b0));
+          }
+        }
+        if (ra.length >= 5) {
+          const ma = ra.reduce((a, b) => a + b, 0) / ra.length, mb = rb.reduce((a, b) => a + b, 0) / rb.length;
+          let cov = 0, vb = 0;
+          for (let i = 0; i < ra.length; i++) { cov += (ra[i] - ma) * (rb[i] - mb); vb += (rb[i] - mb) ** 2; }
+          const beta = Math.max(-2, Math.min(4, cov / (vb + 1e-12)));
+          app.watch[coin].beta = beta;
+          app.watch[coin].alpha24 = (ra.reduce((a, b) => a + b, 0) - beta * rb.reduce((a, b) => a + b, 0)) * 100;
+        }
+      }
+
+      const m = buildActiveTabMetrics();
+      const unc = Math.round(Math.max(0, Math.min(100, (0.58 * entropy + 0.42 * Math.tanh(gkVol / 80) - 0.28 * Math.tanh(Math.abs(lastZ) / 2.2)) * 100)));
+      let regLbl = "BALANCED RANGE", regNote = "Contained volatility; monitor Spot vs Futures CVD divergence & key liquidation pools.";
+      if (Math.abs(lastZ) >= 2.2 && gkVol >= 55) { regLbl = "SHOCK / BREAKOUT"; regNote = "Strong impulse active; inspect vertical shock pins, OI delta, and forced liquidations."; }
+      else if (unc >= 62) { regLbl = "HIGH UNCERTAINTY"; regNote = "Elevated BTC return entropy & chop; wait for clean Spot CVD absorption or sweep of 50x/25x pools."; }
+      else if (Math.abs(lastZ) >= 1.2 && entropy <= 0.78) { regLbl = "TREND EXPANSION"; regNote = "Directional structure active with lower noise; align with Kalman fair value & Spot CVD."; }
+
+      const pChg = app.watch.BTC.chg24, oiChg = m.oiChg24;
+      let quad = "NEUTRAL POSITIONING";
+      if (pChg >= 0.35 && oiChg >= 1.0) quad = "LONG BUILD";
+      else if (pChg <= -0.35 && oiChg >= 1.0) quad = "SHORT BUILD";
+      else if (pChg <= -0.35 && oiChg <= -1.0) quad = "LONG DELEVERAGING";
+      else if (pChg >= 0.35 && oiChg <= -1.0) quad = "SHORT COVERING";
+
+      document.getElementById("regimeBadge").textContent = regLbl;
+      document.getElementById("posBadge").textContent = quad;
+      document.getElementById("regimeNote").textContent = regNote;
+      document.getElementById("uncVal").textContent = unc + "/100";
+      document.getElementById("entVal").textContent = entropy.toFixed(2);
+      document.getElementById("gkVal").textContent = gkVol.toFixed(1) + "%";
+      document.getElementById("kfZVal").textContent = (lastZ >= 0 ? "+" : "") + lastZ.toFixed(2);
+      renderCoinStrip();
+    }
+
+    function renderHeaderPrice() {
+      let px = 0, chg = 0, symLbl = "";
+      if (app.activeCoin !== "BTC") {
+        const w = app.watch[app.activeCoin];
+        px = w ? w.price : 0; chg = w ? w.chg24 : 0;
+        symLbl = `${app.activeCoin}/USDT`;
+      } else if (app.activeTab === "COINBASE") {
+        px = app.venues.coinbase_spot.price || app.watch.BTC.price;
+        chg = app.venues.coinbase_spot.chg24 || app.watch.BTC.chg24;
+        symLbl = "COINBASE · BTC-USD";
+      } else if (app.activeTab === "BINANCE") {
+        px = app.venues.binance_perp.price || app.venues.binance_spot.price || app.watch.BTC.price;
+        chg = app.watch.BTC.chg24;
+        symLbl = "BINANCE · BTCUSDT";
+      } else {
+        const liveSpots = [app.venues.binance_spot.price, app.venues.coinbase_spot.price, app.venues.bybit_spot.price, app.venues.okx_spot.price].filter(x => x > 0);
+        px = liveSpots.length ? (liveSpots.reduce((a, b) => a + b, 0) / liveSpots.length) : app.watch.BTC.price;
+        chg = app.watch.BTC.chg24;
+        symLbl = "ALL EXCHANGES · BTC";
+      }
+
+      document.getElementById("activeSym").textContent = symLbl;
+      if (px <= 0) return;
+      const dec = px < 10 ? 4 : 2;
+      const el = document.getElementById("livePx");
+      el.textContent = "$" + px.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      el.style.color = chg >= 0 ? "var(--up)" : "var(--down)";
+      const pill = document.getElementById("chgPill");
+      pill.textContent = (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%";
+      pill.classList.toggle("neg", chg < 0);
+    }
+
+    function computePinsForActiveCoin() {
+      const coin = app.activeCoin;
+      const bars = coin === "BTC" ? getActiveBtcBars() : (app.candles[coin] || []);
+      if (!bars.length) { app.activePins = []; renderPinOverlayAndSidebar(); return; }
+      const bucketSec = app.tfMin * 60;
+      const pool = coin === "BTC" ? Array.from(app.btcNews.values()) : Array.from(app.altNews.values()).filter(e => e.coin === coin);
+      const byBar = new Map();
+
+      for (const ev of pool) {
+        let mIdx = -1;
+        for (let i = 0; i < bars.length; i++) {
+          if (bars[i].time <= ev.timestamp && ev.timestamp < bars[i].time + bucketSec) { mIdx = i; break; }
+        }
+        if (mIdx === -1 && ev.timestamp >= bars[bars.length - 1].time) mIdx = bars.length - 1;
+        if (mIdx < 0) continue;
+
+        const b = bars[mIdx];
+        const pct = ((b.close - b.open) / Math.max(b.open, 1e-8)) * 100;
+        const sar = b.sar || 0, vm = b.vol_mult || 1;
+        const isShock = Math.abs(sar) >= 1.30 || vm >= 1.80;
+
+        ev.impact_bar_time = b.time;
+        ev.impact_pct = Math.round(pct * 100) / 100;
+        ev.impact_sar = Math.round(sar * 100) / 100;
+        ev.impact_vol_mult = Math.round(vm * 100) / 100;
+        ev.chart_impacted = isShock;
+        ev.impact_label = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}% · ${vm.toFixed(1)}x Vol`;
+
+        if (isShock) {
+          const prev = byBar.get(b.time);
+          if (!prev || ev.impact_score > prev.impact_score) byBar.set(b.time, ev);
+        }
+      }
+      app.activePins = Array.from(byBar.values()).sort((a, b) => b.impact_bar_time - a.impact_bar_time).slice(0, 8);
+      renderPinOverlayAndSidebar();
+    }
+
+    function positionPinOverlay() {
+      const ov = document.getElementById("pinOverlay");
+      if (!chart || !ov) return;
+      const ts = chart.timeScale();
+      const width = ov.clientWidth || 700;
+      const placedXs = [];
+      ov.innerHTML = "";
+      for (const ev of app.activePins) {
+        const x = ts.timeToCoordinate(ev.impact_bar_time);
+        if (x === null || x < 24 || x > width - 78) continue;
+        if (placedXs.some(px => Math.abs(px - x) < 30)) continue;
+        placedXs.push(x);
+
+        const cls = ev.impact_pct >= 0.15 ? "bull" : (ev.impact_pct <= -0.15 ? "bear" : "neut");
+        const isSel = app.selectedPinId === ev.id;
+        const line = document.createElement("div");
+        line.className = `pin-vline ${cls} ${isSel ? "selected" : ""}`;
+        line.style.left = `${x}px`;
+
+        const badge = document.createElement("div");
+        badge.className = `pin-badge ${cls} ${isSel ? "selected" : ""}`;
+        badge.style.left = `${x}px`;
+        badge.textContent = String(ev.impact_score);
+        badge.title = `${ev.title} (${ev.impact_label})`;
+        badge.addEventListener("click", () => focusImpactEvent(ev));
+        ov.appendChild(line);
+        ov.appendChild(badge);
+      }
+    }
+
+    function renderPinOverlayAndSidebar() {
+      positionPinOverlay();
+      document.getElementById("nocCount").textContent = `${app.activePins.length} pins`;
+      const list = document.getElementById("nocList");
+      if (!app.activePins.length) {
+        list.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px;">No statistically significant candle shock pins on ${app.activeCoin} in this window yet.</div>`;
+        return;
+      }
+      list.innerHTML = app.activePins.map((ev) => {
+        const cls = ev.impact_pct >= 0.15 ? "bull" : (ev.impact_pct <= -0.15 ? "bear" : "neut");
+        const tm = new Date(ev.impact_bar_time * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const isSel = app.selectedPinId === ev.id;
+        return `
+          <div class="noc-item ${isSel ? "selected" : ""}" data-pin="${esc(ev.id)}">
+            <div class="noc-top">
+              <span style="color:#94a3b8;">${tm}</span>
+              <span class="noc-num ${cls}">${ev.impact_score}</span>
+            </div>
+            <div class="noc-title">${esc(ev.title)}</div>
+            <div class="noc-stat">
+              <span class="${ev.impact_pct >= 0 ? "up" : "dn"}">${ev.impact_pct >= 0 ? "▲ +" : "▼ "}${ev.impact_pct.toFixed(2)}%</span>
+              <span>${ev.impact_vol_mult.toFixed(1)}x Vol · ${esc(ev.source)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function focusImpactEvent(ev) {
+      app.selectedPinId = ev.id;
+      if (app.activeCoin !== ev.coin) {
+        app.activeCoin = ev.coin;
+        renderCoinStrip();
+        renderActiveChart();
+      }
+      if (chart && ev.impact_bar_time) {
+        const span = app.tfMin * 60 * 18;
+        chart.timeScale().setVisibleRange({ from: ev.impact_bar_time - span, to: ev.impact_bar_time + span });
+      }
+      renderPinOverlayAndSidebar();
+    }
+
+    function renderActiveChart() {
+      const coin = app.activeCoin;
+      const bars = coin === "BTC" ? getActiveBtcBars() : (app.candles[coin] || []);
+      const tfTxt = app.tfMin === 15 ? "15M" : (app.tfMin === 240 ? "4H" : "1H");
+      const vPrefix = coin === "BTC" ? (app.activeTab === "COINBASE" ? "COINBASE BTC-USD" : (app.activeTab === "BINANCE" ? "BINANCE BTC/USDT" : "GLOBAL BTC/USDT")) : `${coin}/USDT`;
+      document.getElementById("chartTitle").textContent = `${vPrefix} LIVE ${tfTxt} CANDLESTICKS · KALMAN FAIR VALUE · SHOCK PINS`;
+      if (!bars.length) return;
+
+      const { fairSeries } = analyzeCandlesCausal(bars, app.tfMin);
+      const latest = bars[bars.length - 1];
+      const dec = latest.close < 10 ? 4 : 2;
+      document.getElementById("ohlcBar").innerHTML =
+        `<span>O: $${latest.open.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })}</span>` +
+        `<span>H: $${latest.high.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })}</span>` +
+        `<span>L: $${latest.low.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })}</span>` +
+        `<span>C: $${latest.close.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })}</span>`;
+
+      if (candleSeries) {
+        candleSeries.setData(bars.map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+        kalmanSeries.setData(fairSeries);
+        updateReferenceLevels(bars);
+      }
+      computePinsForActiveCoin();
+      renderHeaderPrice();
+      renderQuantPanels1to5();
+    }
+
+    // =========================================================================
+    // 6. MULTI-EXCHANGE REST LOADERS (BINANCE, COINBASE, BYBIT, OKX, HYPERLIQUID, KRAKEN)
+    // =========================================================================
+    function buildCvdFromBinanceKlines(rows) {
+      let run = 0;
+      return rows.map(r => {
+        const vt = +r[5] || 0, vb = +r[9] || 0;
+        const delta = 2 * vb - vt;
+        run += delta;
+        return {
+          time: Math.floor(+r[0] / 1000),
+          open: +r[1], high: +r[2], low: +r[3], close: +r[4],
+          volume: vt, takerBuy: vb, delta, value: run,
+        };
+      });
+    }
+
+    async function loadBinanceExactBtc(tfMin) {
+      const iv = tfMin === 15 ? "15m" : (tfMin === 240 ? "4h" : "1h");
+
+      // 1) Binance Spot Klines (with exact takerBuyBaseAssetVolume -> Spot CVD!)
+      for (const host of ["https://data-api.binance.vision", "https://api.binance.com"]) {
+        try {
+          const rs = await fetch(`${host}/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=120`);
+          if (rs.ok) {
+            const rows = await rs.json();
+            const parsed = buildCvdFromBinanceKlines(rows);
+            if (parsed.length) {
+              app.btcSpotCandles.binance = parsed;
+              app.candles.BTC = parsed;
+              app.series.binance.spotCvd = parsed.map(x => ({ time: x.time, value: x.value, delta: x.delta }));
+              app.venues.binance_spot.price = parsed[parsed.length - 1].close;
+              if (app.venues.binance_spot.feed === "OFF") app.venues.binance_spot.feed = "REST";
+              analyzeCandlesCausal(app.btcSpotCandles.binance, tfMin);
+              break;
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 2) Binance USD-M Futures Klines (with exact takerBuyBaseAssetVolume -> Futures CVD!)
+      try {
+        const rf = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=BTCUSDT&interval=${iv}&limit=120`);
+        if (rf.ok) {
+          const rows = await rf.json();
+          const parsed = buildCvdFromBinanceKlines(rows);
+          if (parsed.length) {
+            app.btcPerpCandles.binance = parsed;
+            app.series.binance.perpCvd = parsed.map(x => ({ time: x.time, value: x.value, delta: x.delta }));
+            app.venues.binance_perp.price = parsed[parsed.length - 1].close;
+            if (app.venues.binance_perp.feed === "OFF") app.venues.binance_perp.feed = "REST";
+            analyzeCandlesCausal(app.btcPerpCandles.binance, tfMin);
+          }
+        }
+      } catch (_) {}
+
+      // 3) Binance Open Interest History & Live Open Interest
+      try {
+        const roi = await fetch(`https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=${iv}&limit=72`);
+        if (roi.ok) {
+          const rows = await roi.json();
+          app.series.binance.oi = rows.map(r => ({
+            time: Math.floor(+r.timestamp / 1000),
+            oi_btc: +r.sumOpenInterest,
+            oi_usd: +r.sumOpenInterestValue,
+          }));
+          if (app.series.binance.oi.length) {
+            const last = app.series.binance.oi[app.series.binance.oi.length - 1];
+            app.venues.binance_perp.oiUsd = last.oi_usd;
+            app.venues.binance_perp.oiBtc = last.oi_btc;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const rLiveOi = await fetch("https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT");
+        if (rLiveOi.ok) {
+          const j = await rLiveOi.json();
+          const oiBtc = +j.openInterest || 0;
+          const px = app.venues.binance_perp.markPx || app.venues.binance_perp.price || app.venues.binance_spot.price;
+          if (oiBtc > 0 && px > 0) {
+            app.venues.binance_perp.oiBtc = oiBtc;
+            app.venues.binance_perp.oiUsd = oiBtc * px;
+          }
+        }
+      } catch (_) {}
+
+      // 4) Binance Funding Rate History & Live Premium Index
+      try {
+        const [rFund, rPrem] = await Promise.allSettled([
+          fetch("https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=48"),
+          fetch("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT"),
+        ]);
+        if (rFund.status === "fulfilled" && rFund.value.ok) {
+          const rows = await rFund.value.json();
+          app.series.binance.funding = rows.map(r => ({
+            time: Math.floor(+r.fundingTime / 1000),
+            value: +r.fundingRate * 100,
+          }));
+        }
+        if (rPrem.status === "fulfilled" && rPrem.value.ok) {
+          const p = await rPrem.value.json();
+          app.venues.binance_perp.markPx = +p.markPrice || app.venues.binance_perp.markPx;
+          app.venues.binance_perp.indexPx = +p.indexPrice || app.venues.binance_perp.indexPx;
+          app.venues.binance_perp.fund8h = +p.lastFundingRate * 100;
+          if (!app.venues.binance_perp.price) app.venues.binance_perp.price = app.venues.binance_perp.markPx;
+        }
+      } catch (_) {}
+    }
+
+    async function loadCoinbaseExactBtc(tfMin) {
+      const gran = tfMin === 15 ? 900 : (tfMin === 240 ? 21600 : 3600);
+      try {
+        const r = await fetch(`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${gran}`);
+        if (r.ok) {
+          const rows = await r.json();
+          const bars = rows.slice(0, 120).reverse().map(x => ({
+            time: +x[0], low: +x[1], high: +x[2], open: +x[3], close: +x[4], volume: +x[5],
+          }));
+          if (bars.length) {
+            app.btcSpotCandles.coinbase = bars;
+            analyzeCandlesCausal(app.btcSpotCandles.coinbase, tfMin);
+            const last = bars[bars.length - 1];
+            const o24 = bars[Math.max(0, bars.length - Math.max(1, Math.round(1440 / tfMin)))].open;
+            app.venues.coinbase_spot.price = last.close;
+            app.venues.coinbase_spot.chg24 = ((last.close - o24) / Math.max(o24, 1e-8)) * 100;
+            if (app.venues.coinbase_spot.feed === "OFF") app.venues.coinbase_spot.feed = "REST";
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function loadOtherExchangesBtc(tfMin) {
+      const bybOiIv = tfMin === 15 ? "15min" : (tfMin === 240 ? "4h" : "1h");
+      const okxPd = tfMin === 15 ? "15m" : (tfMin === 240 ? "4H" : "1H");
+
+      // Bybit Spot, Perp Candles, OI History & Funding History
+      await Promise.allSettled([
+        (async () => {
+          const r = await fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=BTCUSDT&interval=${tfMin}&limit=120`);
+          if (r.ok) {
+            const j = await r.json();
+            const bars = ((j.result && j.result.list) || []).reverse().map(x => ({
+              time: Math.floor(+x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4], volume: +x[5],
+            }));
+            if (bars.length) {
+              app.btcPerpCandles.bybit = bars;
+              analyzeCandlesCausal(app.btcPerpCandles.bybit, tfMin);
+              app.venues.bybit_perp.price = bars[bars.length - 1].close;
+              if (app.venues.bybit_perp.feed === "OFF") app.venues.bybit_perp.feed = "REST";
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch("https://api.bybit.com/v5/market/tickers?category=spot&symbol=BTCUSDT");
+          if (r.ok) {
+            const j = await r.json();
+            const it = ((j.result && j.result.list) || [])[0];
+            if (it) {
+              app.venues.bybit_spot.price = +it.lastPrice;
+              if (app.venues.bybit_spot.feed === "OFF") app.venues.bybit_spot.feed = "REST";
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch(`https://api.bybit.com/v5/market/open-interest?category=linear&symbol=BTCUSDT&intervalTime=${bybOiIv}&limit=72`);
+          if (r.ok) {
+            const j = await r.json();
+            const pxMap = new Map(app.btcPerpCandles.bybit.map(b => [b.time, b.close]));
+            const refPx = app.venues.bybit_perp.price || app.venues.binance_spot.price || 1;
+            app.series.bybit.oi = ((j.result && j.result.list) || []).reverse().map(x => {
+              const t = Math.floor(+x.timestamp / 1000);
+              const oiB = +x.openInterest;
+              return { time: t, oi_btc: oiB, oi_usd: oiB * (pxMap.get(t) || refPx) };
+            });
+            if (app.series.bybit.oi.length && !app.venues.bybit_perp.oiUsd) {
+              const last = app.series.bybit.oi[app.series.bybit.oi.length - 1];
+              app.venues.bybit_perp.oiUsd = last.oi_usd;
+              app.venues.bybit_perp.oiBtc = last.oi_btc;
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch("https://api.bybit.com/v5/market/funding/history?category=linear&symbol=BTCUSDT&limit=48");
+          if (r.ok) {
+            const j = await r.json();
+            app.series.bybit.funding = ((j.result && j.result.list) || []).reverse().map(x => ({
+              time: Math.floor(+x.fundingRateTimestamp / 1000), value: +x.fundingRate * 100,
+            }));
+            if (app.series.bybit.funding.length) {
+              app.venues.bybit_perp.fund8h = app.series.bybit.funding[app.series.bybit.funding.length - 1].value;
+            }
+          }
+        })(),
+      ]);
+
+      // OKX Tickers, OI History ([ts, oi, oiCcy, oiUsd]), Funding History & Taker Volume ([ts, sellVol, buyVol])
+      await Promise.allSettled([
+        (async () => {
+          const [rS, rP] = await Promise.all([
+            fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT"),
+            fetch("https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT-SWAP"),
+          ]);
+          if (rS.ok) {
+            const j = await rS.json();
+            if (j.data && j.data[0]) {
+              app.venues.okx_spot.price = +j.data[0].last;
+              if (app.venues.okx_spot.feed === "OFF") app.venues.okx_spot.feed = "REST";
+            }
+          }
+          if (rP.ok) {
+            const j = await rP.json();
+            if (j.data && j.data[0]) {
+              app.venues.okx_perp.price = +j.data[0].last;
+              if (app.venues.okx_perp.feed === "OFF") app.venues.okx_perp.feed = "REST";
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch(`https://www.okx.com/api/v5/rubik/stat/contracts/open-interest-history?instId=BTC-USDT-SWAP&period=${okxPd}&limit=72`);
+          if (r.ok) {
+            const j = await r.json();
+            app.series.okx.oi = (j.data || []).slice().reverse().map(row => ({
+              time: Math.floor(+row[0] / 1000), oi_btc: +row[2], oi_usd: +row[3],
+            }));
+            if (app.series.okx.oi.length) {
+              const last = app.series.okx.oi[app.series.okx.oi.length - 1];
+              app.venues.okx_perp.oiUsd = last.oi_usd;
+              app.venues.okx_perp.oiBtc = last.oi_btc;
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch("https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=48");
+          if (r.ok) {
+            const j = await r.json();
+            app.series.okx.funding = (j.data || []).slice().reverse().map(row => ({
+              time: Math.floor(+row.fundingTime / 1000), value: +row.fundingRate * 100,
+            }));
+            if (app.series.okx.funding.length) {
+              app.venues.okx_perp.fund8h = app.series.okx.funding[app.series.okx.funding.length - 1].value;
+            }
+          }
+        })(),
+        (async () => {
+          const [rTs, rTp] = await Promise.all([
+            fetch(`https://www.okx.com/api/v5/rubik/stat/taker-volume?ccy=BTC&instType=SPOT&period=${okxPd}`),
+            fetch(`https://www.okx.com/api/v5/rubik/stat/taker-volume?ccy=BTC&instType=CONTRACTS&period=${okxPd}`),
+          ]);
+          if (rTs.ok) {
+            const j = await rTs.json();
+            app.series.okx.spotDeltaMap.clear();
+            for (const row of (j.data || [])) {
+              // OKX: [ts, sellVol, buyVol]
+              app.series.okx.spotDeltaMap.set(Math.floor(+row[0] / 1000), (+row[2] || 0) - (+row[1] || 0));
+            }
+          }
+          if (rTp.ok) {
+            const j = await rTp.json();
+            app.series.okx.perpDeltaMap.clear();
+            for (const row of (j.data || [])) {
+              app.series.okx.perpDeltaMap.set(Math.floor(+row[0] / 1000), (+row[2] || 0) - (+row[1] || 0));
+            }
+          }
+        })(),
+      ]);
+
+      // Hyperliquid & Kraken Public CORS-Open Endpoints
+      await Promise.allSettled([
+        (async () => {
+          const r = await fetch("https://api.hyperliquid.xyz/info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "metaAndAssetCtxs" }),
+          });
+          if (r.ok) {
+            const j = await r.json();
+            if (Array.isArray(j) && j.length >= 2) {
+              const uni = j[0].universe || [], ctxs = j[1] || [];
+              uni.forEach((u, idx) => {
+                if (u.name === "BTC" && ctxs[idx]) {
+                  const px = +ctxs[idx].markPx || 0;
+                  const oiB = +ctxs[idx].openInterest || 0;
+                  app.venues.hyperliquid.price = px;
+                  app.venues.hyperliquid.oiBtc = oiB;
+                  app.venues.hyperliquid.oiUsd = oiB * px;
+                  app.venues.hyperliquid.fund8h = (+ctxs[idx].funding || 0) * 100 * 8;
+                  app.venues.hyperliquid.feed = "REST";
+                }
+              });
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch("https://api.kraken.com/0/public/Ticker?pair=XBTUSD");
+          if (r.ok) {
+            const j = await r.json();
+            const vals = Object.values(j.result || {});
+            if (vals.length && vals[0].c) {
+              app.venues.kraken_spot.price = +vals[0].c[0];
+              app.venues.kraken_spot.feed = "REST";
+            }
+          }
+        })(),
+        (async () => {
+          const r = await fetch("https://futures.kraken.com/derivatives/api/v3/tickers");
+          if (r.ok) {
+            const j = await r.json();
+            const tk = (j.tickers || []).find(t => t.symbol === "PF_XBTUSD");
+            if (tk) {
+              const px = +tk.markPrice || 0;
+              app.venues.kraken_perp.price = px;
+              app.venues.kraken_perp.oiUsd = (+tk.openInterest || 0) * px;
+              const rawF = +tk.fundingRate || 0;
+              app.venues.kraken_perp.fund8h = (Math.abs(rawF) > 0.05 ? rawF / Math.max(px, 1) : rawF) * 100 * 8;
+              app.venues.kraken_perp.feed = "REST";
+            }
+          }
+        })(),
+      ]);
+    }
+
+    async function fetchAltCandles(coin, tfMin) {
+      if (coin === "BTC") return;
+      const binIv = tfMin === 15 ? "15m" : (tfMin === 240 ? "4h" : "1h");
+      const cbGran = tfMin === 15 ? 900 : (tfMin === 240 ? 21600 : 3600);
+      let bars = [];
+      try {
+        const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${coin}USDT&interval=${binIv}&limit=120`);
+        if (r.ok) {
+          const rows = await r.json();
+          bars = rows.map(x => ({ time: Math.floor(+x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4], volume: +x[5] }));
+        }
+      } catch (_) {}
+      if (!bars.length) {
+        try {
+          const r = await fetch(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${coin}USDT&interval=${tfMin}&limit=120`);
+          if (r.ok) {
+            const j = await r.json();
+            bars = ((j.result && j.result.list) || []).reverse().map(x => ({ time: Math.floor(+x[0] / 1000), open: +x[1], high: +x[2], low: +x[3], close: +x[4], volume: +x[5] }));
+          }
+        } catch (_) {}
+      }
+      if (!bars.length) {
+        try {
+          const r = await fetch(`https://api.exchange.coinbase.com/products/${coin}-USD/candles?granularity=${cbGran}`);
+          if (r.ok) {
+            const rows = await r.json();
+            bars = rows.slice(0, 120).reverse().map(x => ({ time: +x[0], low: +x[1], high: +x[2], open: +x[3], close: +x[4], volume: +x[5] }));
+          }
+        } catch (_) {}
+      }
+      if (bars.length) { app.candles[coin] = bars; analyzeCandlesCausal(bars, tfMin); }
+    }
+
+    // =========================================================================
+    // 7. ISOLATED REAL-TIME WEBSOCKETS (ZERO SOCKET LEAKS + TRUE LIQ SIDES)
+    // =========================================================================
+    function applyTickToBarArray(bars, px, qty, tsSec, tfMin) {
+      if (!bars || !bars.length) return;
+      const bucket = tfMin * 60;
+      const bt = Math.floor(tsSec / bucket) * bucket;
+      const last = bars[bars.length - 1];
+      if (bt === last.time) {
+        last.high = Math.max(last.high, px);
+        last.low = Math.min(last.low, px);
+        last.close = px;
+        last.volume = (last.volume || 0) + qty;
+      } else if (bt > last.time) {
+        bars.push({ time: bt, open: px, high: px, low: px, close: px, volume: qty });
+        if (bars.length > 150) bars.shift();
+      }
+    }
+
+    function pushLiquidationEvent(venue, coin, isLong, usd, price, tsMs) {
+      if (usd < 25000) return;
+      app.liqTape.unshift({
+        venue, coin, isLong, usd, price,
+        label: `${venue} ${coin} ${isLong ? "LONG LIQ" : "SHORT LIQ"}`,
+        amt: "$" + Math.round(usd).toLocaleString(),
+        time: new Date(tsMs || Date.now()).toLocaleTimeString([], { hour12: false }),
+      });
+      if (app.liqTape.length > 50) app.liqTape.pop();
+      renderOnChainSection();
+      if (coin === "BTC" && app.activeTab !== "COINBASE") renderQuantPanels1to5();
+    }
+
+    // 7.1 Binance Spot + Binance USD-M Futures WebSockets
+    let binSpotWs = null, binFutWs = null;
+    function connectBinanceSockets() {
+      if (!binSpotWs || binSpotWs.readyState > WebSocket.OPEN) {
+        try {
+          binSpotWs = new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@aggTrade");
+          binSpotWs.onopen = () => { app.feeds.add("Binance Spot"); app.venues.binance_spot.feed = "LIVE WS"; setStatus(); };
+          binSpotWs.onmessage = (ev) => {
+            const d = JSON.parse(ev.data);
+            const px = +d.p, qty = +d.q, ts = Math.floor((d.T || Date.now()) / 1000);
+            if (px > 0) {
+              app.venues.binance_spot.price = px;
+              app.venues.binance_spot.feed = "LIVE WS";
+              applyTickToBarArray(app.btcSpotCandles.binance, px, qty, ts, app.tfMin);
+              // m === false -> buyer is taker (+qty); m === true -> seller is taker (-qty)
+              const sCvd = app.series.binance.spotCvd;
+              if (sCvd.length) sCvd[sCvd.length - 1].value += (d.m ? -qty : qty);
+            }
+          };
+          binSpotWs.onclose = () => setTimeout(connectBinanceSockets, 6000);
+        } catch (_) {}
+      }
+
+      if (!binFutWs || binFutWs.readyState > WebSocket.OPEN) {
+        try {
+          binFutWs = new WebSocket("wss://fstream.binance.com/stream?streams=btcusdt@aggTrade/btcusdt@markPrice@1s/btcusdt@forceOrder");
+          binFutWs.onopen = () => { app.feeds.add("Binance Perp"); app.venues.binance_perp.feed = "LIVE WS"; setStatus(); };
+          binFutWs.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data), st = msg.stream || "", d = msg.data || {};
+            if (st.endsWith("@aggTrade")) {
+              const px = +d.p, qty = +d.q, ts = Math.floor((d.T || Date.now()) / 1000);
+              if (px > 0) {
+                app.venues.binance_perp.price = px;
+                app.venues.binance_perp.feed = "LIVE WS";
+                applyTickToBarArray(app.btcPerpCandles.binance, px, qty, ts, app.tfMin);
+                const pCvd = app.series.binance.perpCvd;
+                if (pCvd.length) pCvd[pCvd.length - 1].value += (d.m ? -qty : qty);
+                if (app.activeCoin === "BTC" && app.activeTab !== "COINBASE" && candleSeries) {
+                  const bars = getActiveBtcBars();
+                  if (bars.length) {
+                    const cur = bars[bars.length - 1];
+                    candleSeries.update({ time: cur.time, open: cur.open, high: cur.high, low: cur.low, close: cur.close });
+                  }
+                }
+              }
+            } else if (st.endsWith("@markPrice@1s")) {
+              if (d.p) app.venues.binance_perp.markPx = +d.p;
+              if (d.i) app.venues.binance_perp.indexPx = +d.i;
+              if (d.r !== undefined) app.venues.binance_perp.fund8h = +d.r * 100;
+            } else if (st.endsWith("@forceOrder") && d.o) {
+              const px = +d.o.ap || +d.o.p || 0, qty = +d.o.q || 0;
+              // Binance forceOrder: S === "SELL" means forced sell of a LONG position
+              pushLiquidationEvent("Binance", "BTC", d.o.S === "SELL", px * qty, px, d.o.T);
+            }
+          };
+          binFutWs.onclose = () => setTimeout(connectBinanceSockets, 6000);
+        } catch (_) {}
+      }
+    }
+
+    // 7.2 Coinbase Spot BTC-USD WebSocket
+    let cbWs = null;
+    function connectCoinbaseSocket() {
+      if (cbWs && cbWs.readyState <= WebSocket.OPEN) return;
+      try {
+        cbWs = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+        cbWs.onopen = () => {
+          app.feeds.add("Coinbase");
+          cbWs.send(JSON.stringify({ type: "subscribe", product_ids: ["BTC-USD"], channels: ["ticker"] }));
+          setStatus();
+        };
+        cbWs.onmessage = (ev) => {
+          const d = JSON.parse(ev.data);
+          if (d.type === "ticker" && d.product_id === "BTC-USD" && d.price) {
+            const px = +d.price, qty = +d.last_size || 0;
+            const ts = d.time ? Math.floor(new Date(d.time).getTime() / 1000) : Math.floor(Date.now() / 1000);
+            app.venues.coinbase_spot.price = px;
+            app.venues.coinbase_spot.feed = "LIVE WS";
+            if (d.open_24h && +d.open_24h > 0) {
+              app.venues.coinbase_spot.chg24 = ((px - +d.open_24h) / +d.open_24h) * 100;
+            }
+            // Coinbase side is maker side: "sell" maker => taker BUY (+qty)
+            if (d.side && qty > 0) {
+              app.series.coinbase.spotDeltaLive += (d.side === "sell" ? qty : -qty);
+            }
+            applyTickToBarArray(app.btcSpotCandles.coinbase, px, qty, ts, app.tfMin);
+            if (app.activeCoin === "BTC" && app.activeTab === "COINBASE" && candleSeries) {
+              const bars = app.btcSpotCandles.coinbase;
+              if (bars.length) {
+                const cur = bars[bars.length - 1];
+                candleSeries.update({ time: cur.time, open: cur.open, high: cur.high, low: cur.low, close: cur.close });
+              }
+            }
+          }
+        };
+        cbWs.onclose = () => setTimeout(connectCoinbaseSocket, 6000);
+      } catch (_) {}
+    }
+
+    // 7.3 Bybit Spot & Linear Perp WebSockets (True V5 Liquidation Side: S === "Buy" => LONG LIQ)
+    let bybLinWs = null, bybSpotWs = null;
+    function connectBybitSockets() {
+      if (!bybLinWs || bybLinWs.readyState > WebSocket.OPEN) {
+        try {
+          bybLinWs = new WebSocket("wss://stream.bybit.com/v5/public/linear");
+          let ping;
+          bybLinWs.onopen = () => {
+            app.feeds.add("Bybit"); setStatus();
+            const args = ["tickers.BTCUSDT"];
+            for (const c of COINS) args.push(`publicTrade.${c}USDT`, `allLiquidation.${c}USDT`);
+            bybLinWs.send(JSON.stringify({ op: "subscribe", args }));
+            ping = setInterval(() => { if (bybLinWs.readyState === WebSocket.OPEN) bybLinWs.send(JSON.stringify({ op: "ping" })); }, 20000);
+          };
+          bybLinWs.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data), topic = msg.topic || "";
+            if (topic.startsWith("publicTrade.") && Array.isArray(msg.data)) {
+              const coin = topic.replace("publicTrade.", "").replace("USDT", "");
+              for (const tr of msg.data) {
+                const px = +tr.p, qty = +tr.v, ts = Math.floor(tr.T / 1000);
+                if (coin === "BTC") {
+                  app.venues.bybit_perp.price = px;
+                  app.venues.bybit_perp.feed = "LIVE WS";
+                  app.series.bybit.perpDeltaLive += (tr.S === "Buy" ? qty : -qty);
+                  applyTickToBarArray(app.btcPerpCandles.bybit, px, qty, ts, app.tfMin);
+                } else if (app.watch[coin]) {
+                  app.watch[coin].price = px;
+                  if (app.watch[coin].open24 > 0) app.watch[coin].chg24 = ((px - app.watch[coin].open24) / app.watch[coin].open24) * 100;
+                  applyTickToBarArray(app.candles[coin], px, qty, ts, app.tfMin);
+                  if (coin === app.activeCoin && candleSeries && app.candles[coin].length) {
+                    const cur = app.candles[coin][app.candles[coin].length - 1];
+                    candleSeries.update({ time: cur.time, open: cur.open, high: cur.high, low: cur.low, close: cur.close });
+                  }
+                }
+              }
+            } else if (topic === "tickers.BTCUSDT" && msg.data) {
+              if (msg.data.lastPrice) app.venues.bybit_perp.price = +msg.data.lastPrice;
+              if (msg.data.markPrice) app.venues.bybit_perp.markPx = +msg.data.markPrice;
+              if (msg.data.indexPrice) app.venues.bybit_perp.indexPx = +msg.data.indexPrice;
+              if (msg.data.fundingRate !== undefined) app.venues.bybit_perp.fund8h = +msg.data.fundingRate * 100;
+              if (msg.data.openInterestValue) app.venues.bybit_perp.oiUsd = +msg.data.openInterestValue;
+              if (msg.data.openInterest) app.venues.bybit_perp.oiBtc = +msg.data.openInterest;
+            } else if (topic.startsWith("allLiquidation.") && Array.isArray(msg.data)) {
+              const coin = topic.replace("allLiquidation.", "").replace("USDT", "");
+              for (const lq of msg.data) {
+                const px = +lq.p || 0, qty = +lq.v || 0;
+                // Fixed Bybit V5 rule: S === "Buy" means a LONG position was liquidated
+                pushLiquidationEvent("Bybit", coin, lq.S === "Buy", px * qty, px, lq.T);
+              }
+            }
+          };
+          bybLinWs.onclose = () => { clearInterval(ping); setTimeout(connectBybitSockets, 6000); };
+        } catch (_) {}
+      }
+
+      if (!bybSpotWs || bybSpotWs.readyState > WebSocket.OPEN) {
+        try {
+          bybSpotWs = new WebSocket("wss://stream.bybit.com/v5/public/spot");
+          let sping;
+          bybSpotWs.onopen = () => {
+            bybSpotWs.send(JSON.stringify({ op: "subscribe", args: ["publicTrade.BTCUSDT"] }));
+            sping = setInterval(() => { if (bybSpotWs.readyState === WebSocket.OPEN) bybSpotWs.send(JSON.stringify({ op: "ping" })); }, 20000);
+          };
+          bybSpotWs.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data);
+            if (msg.topic === "publicTrade.BTCUSDT" && Array.isArray(msg.data)) {
+              for (const tr of msg.data) {
+                app.venues.bybit_spot.price = +tr.p;
+                app.venues.bybit_spot.feed = "LIVE WS";
+                app.series.bybit.spotDeltaLive += (tr.S === "Buy" ? +tr.v : -tr.v);
+              }
+            }
+          };
+          bybSpotWs.onclose = () => { clearInterval(sping); setTimeout(connectBybitSockets, 7000); };
+        } catch (_) {}
+      }
+    }
+
+    // 7.4 OKX, Bitget V2 & Deribit V2 Public WebSockets (CORS-Free Multi-Venue Coverage!)
+    let okxWs = null, bitgetWs = null, deribitWs = null;
+    function connectExtraVenueSockets() {
+      // OKX Public WS
+      if (!okxWs || okxWs.readyState > WebSocket.OPEN) {
+        try {
+          okxWs = new WebSocket("wss://ws.okx.com:8443/ws/v5/public");
+          let oping;
+          okxWs.onopen = () => {
+            app.feeds.add("OKX"); setStatus();
+            okxWs.send(JSON.stringify({
+              op: "subscribe",
+              args: [
+                { channel: "tickers", instId: "BTC-USDT" },
+                { channel: "tickers", instId: "BTC-USDT-SWAP" },
+                { channel: "open-interest", instId: "BTC-USDT-SWAP" },
+                { channel: "funding-rate", instId: "BTC-USDT-SWAP" },
+              ],
+            }));
+            oping = setInterval(() => { if (okxWs.readyState === WebSocket.OPEN) okxWs.send("ping"); }, 22000);
+          };
+          okxWs.onmessage = (ev) => {
+            if (ev.data === "pong") return;
+            const j = JSON.parse(ev.data), arg = j.arg || {}, d = (j.data || [])[0];
+            if (!d) return;
+            if (arg.channel === "tickers" && arg.instId === "BTC-USDT") {
+              app.venues.okx_spot.price = +d.last;
+              app.venues.okx_spot.feed = "LIVE WS";
+            } else if (arg.channel === "tickers" && arg.instId === "BTC-USDT-SWAP") {
+              app.venues.okx_perp.price = +d.last;
+              app.venues.okx_perp.feed = "LIVE WS";
+            } else if (arg.channel === "open-interest") {
+              const oiCcy = +d.oiCcy || 0;
+              if (oiCcy > 0) {
+                app.venues.okx_perp.oiBtc = oiCcy;
+                app.venues.okx_perp.oiUsd = oiCcy * (app.venues.okx_perp.price || app.venues.binance_spot.price || 1);
+              }
+            } else if (arg.channel === "funding-rate" && d.fundingRate !== undefined) {
+              app.venues.okx_perp.fund8h = +d.fundingRate * 100;
+            }
+          };
+          okxWs.onclose = () => { clearInterval(oping); setTimeout(connectExtraVenueSockets, 7000); };
+        } catch (_) {}
+      }
+
+      // Bitget V2 Public WS (Bypasses REST CORS completely!)
+      if (!bitgetWs || bitgetWs.readyState > WebSocket.OPEN) {
+        try {
+          bitgetWs = new WebSocket("wss://ws.bitget.com/v2/ws/public");
+          let bping;
+          bitgetWs.onopen = () => {
+            app.feeds.add("Bitget"); setStatus();
+            bitgetWs.send(JSON.stringify({
+              op: "subscribe",
+              args: [
+                { instType: "USDT-FUTURES", channel: "ticker", instId: "BTCUSDT" },
+                { instType: "USDT-FUTURES", channel: "trade", instId: "BTCUSDT" },
+              ],
+            }));
+            bping = setInterval(() => { if (bitgetWs.readyState === WebSocket.OPEN) bitgetWs.send("ping"); }, 22000);
+          };
+          bitgetWs.onmessage = (ev) => {
+            if (ev.data === "pong") return;
+            const j = JSON.parse(ev.data), arg = j.arg || {};
+            if (arg.channel === "ticker" && Array.isArray(j.data) && j.data[0]) {
+              const d = j.data[0];
+              const px = +d.lastPr || 0;
+              if (px > 0) {
+                app.venues.bitget_perp.price = px;
+                app.venues.bitget_perp.feed = "LIVE WS";
+                if (d.fundingRate !== undefined) app.venues.bitget_perp.fund8h = +d.fundingRate * 100;
+                if (d.holdingAmount) {
+                  app.venues.bitget_perp.oiBtc = +d.holdingAmount;
+                  app.venues.bitget_perp.oiUsd = +d.holdingAmount * px;
+                }
+              }
+            } else if (arg.channel === "trade" && Array.isArray(j.data)) {
+              for (const tr of j.data) {
+                const q = +tr.size || +tr.sz || 0;
+                app.series.bitget.perpDeltaLive += (String(tr.side).toLowerCase() === "buy" ? q : -q);
+              }
+            }
+          };
+          bitgetWs.onclose = () => { clearInterval(bping); setTimeout(connectExtraVenueSockets, 8000); };
+        } catch (_) {}
+      }
+
+      // Deribit V2 JSON-RPC Public WS
+      if (!deribitWs || deribitWs.readyState > WebSocket.OPEN) {
+        try {
+          deribitWs = new WebSocket("wss://www.deribit.com/ws/api/v2");
+          let dping;
+          deribitWs.onopen = () => {
+            app.feeds.add("Deribit"); setStatus();
+            deribitWs.send(JSON.stringify({
+              jsonrpc: "2.0", id: 1, method: "public/subscribe",
+              params: { channels: ["ticker.BTC-PERPETUAL.100ms"] },
+            }));
+            dping = setInterval(() => {
+              if (deribitWs.readyState === WebSocket.OPEN) {
+                deribitWs.send(JSON.stringify({ jsonrpc: "2.0", id: 9, method: "public/test", params: {} }));
+              }
+            }, 25000);
+          };
+          deribitWs.onmessage = (ev) => {
+            const j = JSON.parse(ev.data);
+            const d = j.params && j.params.data;
+            if (d && d.instrument_name === "BTC-PERPETUAL") {
+              app.venues.deribit_perp.price = +d.last_price || +d.mark_price || 0;
+              app.venues.deribit_perp.oiUsd = +d.open_interest || 0;
+              if (d.funding_8h !== undefined) app.venues.deribit_perp.fund8h = +d.funding_8h * 100;
+              app.venues.deribit_perp.feed = "LIVE WS";
+            }
+          };
+          deribitWs.onclose = () => { clearInterval(dping); setTimeout(connectExtraVenueSockets, 8000); };
+        } catch (_) {}
+      }
+    }
+
+    // 7.5 On-Chain Whale UTXO Stream (With 2-Output Peeling Filter) & Breaking News Wire
+    let chainWs = null, treeWs = null;
+    function connectAuxStreams() {
+      if (!chainWs || chainWs.readyState > WebSocket.OPEN) {
+        try {
+          chainWs = new WebSocket("wss://ws.blockchain.info/inv");
+          chainWs.onopen = () => { chainWs.send(JSON.stringify({ op: "unconfirmed_sub" })); };
+          chainWs.onmessage = (ev) => {
+            const d = JSON.parse(ev.data);
+            if (d.op === "utx" && d.x) {
+              const outs = (d.x.out || []).map(o => o.value || 0).filter(v => v > 0).sort((a, b) => a - b);
+              if (!outs.length) return;
+              // Peel probable large self-change output on 2-output peeling transactions
+              const effBtc = (outs.length === 2 && outs[1] >= 4 * outs[0])
+                ? (outs[0] / 1e8)
+                : (outs.reduce((a, b) => a + b, 0) / 1e8);
+              if (effBtc >= 40) {
+                const px = app.watch.BTC.price || app.venues.binance_spot.price || 1;
+                app.onchain.whales.set(d.x.hash, {
+                  txid: d.x.hash, btc: effBtc, usd: effBtc * px, timestamp: Math.floor(Date.now() / 1000),
+                  url: `https://mempool.space/tx/${d.x.hash}`, tag: effBtc >= 150 ? "WHALE TRANSFER" : "LARGE TX",
+                });
+                renderOnChainSection();
+              }
+            }
+          };
+          chainWs.onclose = () => setTimeout(connectAuxStreams, 10000);
+        } catch (_) {}
+      }
+
+      if (!treeWs || treeWs.readyState > WebSocket.OPEN) {
+        try {
+          treeWs = new WebSocket("wss://news.treeofalpha.com/ws");
+          treeWs.onmessage = (ev) => {
+            const n = JSON.parse(ev.data), title = (n.title || "").trim();
+            if (!title) return;
+            ingestNews({
+              source: n.source || "TreeNews Wire", title, summary: (n.body || n.desc || title).slice(0, 190),
+              image_url: (n.image || n.img || "").startsWith("https://") ? (n.image || n.img) : "",
+              url: n.url || n.link || "", timestamp: n.time ? Math.floor(n.time / 1000) : Math.floor(Date.now() / 1000),
+            });
+            computePinsForActiveCoin();
+            renderBtcNewsSection();
+            renderAltNewsSection();
+          };
+          treeWs.onclose = () => setTimeout(connectAuxStreams, 10000);
+        } catch (_) {}
+      }
+    }
+
+    // =========================================================================
+    // 8. NEWS, ON-CHAIN & SNAPSHOT FALLBACK LOADERS
+    // =========================================================================
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function timeAgo(ts) {
+      const d = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+      if (d < 60) return "just now";
+      if (d < 3600) return Math.floor(d / 60) + "m ago";
+      if (d < 86400) return Math.floor(d / 3600) + "h ago";
+      return Math.floor(d / 86400) + "d ago";
+    }
+
+    function detectCoin(text) {
+      const low = text.toLowerCase();
+      let bestCoin = "", bestPos = 1e9;
+      for (const coin of COINS) {
+        for (const k of PRIMARY_COIN_KEYS[coin]) {
+          const m = low.match(new RegExp(`\\b${k.replace(".", "\\.")}\\b`));
+          if (m && m.index < bestPos) { bestPos = m.index; bestCoin = coin; }
+        }
+      }
+      return bestCoin || "BTC";
+    }
+
+    function computeWordPolarity(text) {
+      let low = text.toLowerCase();
+      let pos = 0, neg = 0;
+      if (/\bshort liquidations?\b/.test(low)) { pos += 2; low = low.replace(/\bshort liquidations?\b/g, " "); }
+      if (/\blong liquidations?\b/.test(low)) { neg += 2; low = low.replace(/\blong liquidations?\b/g, " "); }
+      for (const w of BULL_WORDS) if (new RegExp(`\\b${w}\\b`).test(low)) pos++;
+      for (const w of BEAR_WORDS) if (new RegExp(`\\b${w}\\b`).test(low)) neg++;
+      return (pos + neg) ? (pos - neg) / (pos + neg) : 0;
+    }
+
+    function parsePubTimestamp(pubStr) {
+      if (!pubStr) return Math.floor(Date.now() / 1000);
+      const isoTry = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(pubStr.trim())
+        ? Date.parse(pubStr.trim().replace(" ", "T") + "Z")
+        : Date.parse(pubStr);
+      return Number.isFinite(isoTry) ? Math.floor(isoTry / 1000) : Math.floor(Date.now() / 1000);
+    }
+
+    function extractPhoto(it) {
+      for (const c of [it.thumbnail, it.enclosure && it.enclosure.link, it.imageurl, it.image_url]) {
+        if (typeof c === "string" && c.startsWith("https://") && !c.includes("1x1") && !c.endsWith(".mp3")) return c;
+      }
+      const blob = (it.description || "") + " " + (it.content || "");
+      const m = blob.match(/<img[^>]+src=["'](https:\/\/[^"']+)["']/i);
+      return (m && m[1] && !m[1].includes("1x1") && !m[1].includes("feedburner")) ? m[1] : "";
+    }
+
+    function ingestNews(raw) {
+      const title = String(raw.title || "").trim();
+      if (!title) return;
+      const coin = raw.coin || detectCoin(title + " " + (raw.summary || ""));
+      const section = coin === "BTC" ? "BTC_NEWS" : "ALT_NEWS";
+      const targetMap = section === "BTC_NEWS" ? app.btcNews : app.altNews;
+      const key = raw.id || (coin + ":" + title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 58));
+
+      if (targetMap.has(key)) {
+        const ex = targetMap.get(key);
+        if (raw.image_url && raw.image_url.startsWith("https://") && !ex.image_url.startsWith("https://")) {
+          ex.image_url = raw.image_url;
+        }
+        return;
+      }
+
+      const ts = raw.timestamp || Math.floor(Date.now() / 1000);
+      const sLow = String(raw.source || "Wire").toLowerCase();
+      const toks = new Set((title.toLowerCase().match(/[a-z0-9]{4,}/g) || []).filter(w => !["bitcoin", "crypto", "market", "price"].includes(w)));
+      const corrob = new Set();
+      for (const m of app.corrobMem) {
+        if (m.src !== sLow && Math.abs(ts - m.ts) <= 3600) {
+          let inter = 0; for (const w of toks) if (m.toks.has(w)) inter++;
+          if (inter / (toks.size + m.toks.size - inter + 1e-9) >= 0.25) corrob.add(m.src);
+        }
+      }
+      app.corrobMem.push({ ts, src: sLow, toks });
+      if (app.corrobMem.length > 260) app.corrobMem.shift();
+
+      const newsrooms = raw.newsroom_count || (1 + corrob.size);
+      const pol = computeWordPolarity(title + " " + (raw.summary || ""));
+      const bias = raw.bias_label || (pol >= 0.15 ? "BULLISH" : (pol <= -0.15 ? "BEARISH" : "NEUTRAL"));
+      const badge = raw.verification_badge || (newsrooms >= 2 ? `Confirmed · ${newsrooms} newsrooms` : "Single source");
+      const imp = raw.impact_score || Math.max(1, Math.min(10, Math.round(3.5 + 2.2 * Math.abs(pol) + 1.3 * Math.min(newsrooms - 1, 3))));
+      const img = (raw.image_url && raw.image_url.startsWith("https://")) ? raw.image_url : FB_IMG[coin === "BTC" ? "BTC" : "ALT"];
+
+      targetMap.set(key, {
+        id: key, coin, section, source: raw.source || "Wire", title, summary: raw.summary || "",
+        image_url: img, url: raw.url || "", timestamp: ts, newsroom_count: newsrooms,
+        impact_score: imp, verification_badge: badge, bias_label: bias,
+        chart_impacted: Boolean(raw.chart_impacted), impact_bar_time: raw.impact_bar_time || 0,
+        impact_pct: raw.impact_pct || 0, impact_sar: raw.impact_sar || 0, impact_vol_mult: raw.impact_vol_mult || 1,
+        impact_label: raw.impact_label || "",
+      });
+    }
+
+    async function loadOnChainMetrics() {
+      try {
+        const [fRes, mRes, hRes, txRes] = await Promise.allSettled([
+          fetch("https://mempool.space/api/v1/fees/recommended"),
+          fetch("https://mempool.space/api/mempool"),
+          fetch("https://mempool.space/api/blocks/tip/height"),
+          fetch("https://mempool.space/api/mempool/recent"),
+        ]);
+        if (fRes.status === "fulfilled" && fRes.value.ok) {
+          const f = await fRes.value.json();
+          app.onchain.fastFee = f.fastestFee || 0; app.onchain.halfFee = f.halfHourFee || 0; app.onchain.hourFee = f.hourFee || 0;
+        }
+        if (mRes.status === "fulfilled" && mRes.value.ok) {
+          const m = await mRes.value.json();
+          app.onchain.txCount = m.count || 0; app.onchain.vsizeMb = (m.vsize || 0) / 1e6;
+        }
+        if (hRes.status === "fulfilled" && hRes.value.ok) {
+          app.onchain.height = parseInt(await hRes.value.text(), 10) || 0;
+        }
+        if (txRes.status === "fulfilled" && txRes.value.ok) {
+          const txs = await txRes.value.json();
+          const px = app.watch.BTC.price || app.venues.binance_spot.price || 1;
+          for (const tx of txs) {
+            const btc = (tx.value || 0) / 1e8;
+            if (btc >= 15) {
+              app.onchain.whales.set(tx.txid, {
+                txid: tx.txid, btc, usd: btc * px, timestamp: Math.floor(Date.now() / 1000),
+                url: `https://mempool.space/tx/${tx.txid}`, tag: btc >= 100 ? "WHALE TX (MEMPOOL)" : "LARGE TX",
+              });
+            }
+          }
+        }
+      } catch (_) {}
+      renderOnChainSection();
+    }
+
+    async function loadAllNews() {
+      const feeds = [
+        { name: "CryptoSlate", url: "https://cryptoslate.com/feed/" },
+        { name: "Cointelegraph", url: "https://cointelegraph.com/rss/tag/bitcoin" },
+        { name: "CoinDesk", url: "https://www.coindesk.com/arc/outboundfeeds/rss/" },
+        { name: "Decrypt", url: "https://decrypt.co/feed" },
+        { name: "Bitcoin Magazine", url: "https://bitcoinmagazine.com/.rss/full/" },
+        { name: "Cointelegraph", url: "https://cointelegraph.com/rss/tag/altcoin" },
+      ];
+      await Promise.allSettled(feeds.map(async (f) => {
+        try {
+          const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(f.url)}`);
+          if (!r.ok) return;
+          const j = await r.json();
+          if (j.status !== "ok" || !Array.isArray(j.items)) return;
+          for (const it of j.items.slice(0, 12)) {
+            const title = (it.title || "").trim();
+            if (!title) continue;
+            const summary = String(it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 190);
+            ingestNews({ source: f.name, title, summary, image_url: extractPhoto(it), url: it.link || "", timestamp: parsePubTimestamp(it.pubDate) });
+          }
+        } catch (_) {}
+      }));
+
+      for (const apiCat of ["BTC", "ETH", "SOL", "Altcoin"]) {
+        try {
+          const r = await fetch(`https://min-api.cryptocompare.com/data/v2/news/?lang=EN&categories=${apiCat}`);
+          if (!r.ok) continue;
+          const j = await r.json();
+          for (const item of (j.Data || []).slice(0, 12)) {
+            ingestNews({
+              source: (item.source_info && item.source_info.name) || "CryptoCompare",
+              title: item.title,
+              summary: String(item.body || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 190),
+              image_url: item.imageurl || "", url: item.url || "", timestamp: item.published_on,
+            });
+          }
+        } catch (_) {}
+      }
+      computePinsForActiveCoin();
+      renderBtcNewsSection();
+      renderAltNewsSection();
+    }
+
+    async function syncSnapshotFallback() {
+      try {
+        const r = await fetch("./desk_snapshot.json?t=" + Date.now());
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.tabs && j.tabs.binance) {
+          const tb = j.tabs.binance;
+          if (!app.series.binance.oi.length && tb.oi_series) app.series.binance.oi = tb.oi_series;
+          if (!app.series.binance.funding.length && tb.funding_series) app.series.binance.funding = tb.funding_series;
+          if (!app.series.binance.spotCvd.length && tb.spot_cvd_series) app.series.binance.spotCvd = tb.spot_cvd_series;
+          if (!app.series.binance.perpCvd.length && tb.perp_cvd_series) app.series.binance.perpCvd = tb.perp_cvd_series;
+          if (!app.venues.binance_perp.oiUsd && tb.oi_usd) app.venues.binance_perp.oiUsd = tb.oi_usd;
+        }
+        if (j.tabs && j.tabs.coinbase && Array.isArray(j.tabs.coinbase.exchange_prices)) {
+          for (const ep of j.tabs.coinbase.exchange_prices) {
+            const match = Object.values(app.venues).find(v => v.name === ep.exchange);
+            if (match && !match.price && ep.price > 0) { match.price = ep.price; match.feed = "SNAP"; }
+          }
+        }
+        if (j.candles_1h) {
+          for (const c of COINS) {
+            if ((!app.candles[c] || !app.candles[c].length) && Array.isArray(j.candles_1h[c]) && j.candles_1h[c].length) {
+              app.candles[c] = j.candles_1h[c];
+              if (c === "BTC" && !app.btcSpotCandles.binance.length) app.btcSpotCandles.binance = j.candles_1h[c];
+            }
+          }
+        }
+        if (j.onchain && Array.isArray(j.onchain.whale_txs)) {
+          for (const w of j.onchain.whale_txs) app.onchain.whales.set(w.txid, w);
+        }
+        for (const ev of (j.btc_news || [])) ingestNews(ev);
+        for (const ev of (j.alt_news || [])) ingestNews(ev);
+        renderActiveChart();
+        renderOnChainSection();
+        renderBtcNewsSection();
+        renderAltNewsSection();
+      } catch (_) {}
+    }
+
+    function renderNewsCards(containerId, list) {
+      const box = document.getElementById(containerId);
+      if (!list.length) {
+        box.innerHTML = `<div class="oc-panel" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px;">Syncing live newsroom feeds...</div>`;
+        return;
+      }
+      box.innerHTML = list.map((e) => {
+        const isAlt = e.coin !== "BTC";
+        const bCls = e.bias_label === "BULLISH" ? "bb-bull" : (e.bias_label === "BEARISH" ? "bb-bear" : "bb-neut");
+        const isConf = e.newsroom_count >= 2;
+        const fb = isAlt ? FB_IMG.ALT : FB_IMG.BTC;
+        const hitTag = e.chart_impacted
+          ? `<span class="nhit ${e.impact_pct >= 0 ? "up" : "dn"}">CHART: ${e.impact_pct >= 0 ? "+" : ""}${e.impact_pct.toFixed(2)}% · ${e.impact_vol_mult.toFixed(1)}x Vol</span>`
+          : "";
+        return `
+          <article class="ncard ${e.chart_impacted ? "hit" : ""}">
+            <div class="nmedia">
+              <img src="${esc(e.image_url)}" alt="Article photo" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${fb}'" />
+              <div class="ngrad"></div>
+              <span class="ncoin ${isAlt ? "alt" : ""}">${esc(e.coin)}</span>
+              <span class="nimp">⚡ ${e.impact_score}</span>
+              ${hitTag}
+            </div>
+            <div class="nbody">
+              <div class="ntitle">${esc(e.title)}</div>
+              ${e.summary && e.summary !== e.title ? `<div class="nsum">${esc(e.summary)}</div>` : ""}
+              <div class="nmeta">
+                <span class="bbadge ${bCls}">${esc(e.bias_label)}</span>
+                ${e.impact_bar_time ? `<button class="jump-btn" data-jump="${esc(e.id)}" data-sec="${esc(e.section)}" type="button">${e.chart_impacted ? "⚡ View Pin" : "View on Chart"}</button>` : ""}
+              </div>
+              <div class="nfoot">
+                <span class="${isConf ? "v-ok" : "v-s"}">${isConf ? "✓ " : ""}${esc(e.verification_badge)}</span>
+                <span style="color:var(--muted);">${timeAgo(e.timestamp)}</span>
+              </div>
+              <div class="nsrc">
+                <span>${esc(e.source)}</span>
+                ${e.url ? `<a class="elink" href="${esc(e.url)}" target="_blank" rel="noopener">Read →</a>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderBtcNewsSection() {
+      const all = Array.from(app.btcNews.values()).sort((a, b) => b.timestamp - a.timestamp);
+      const list = all.filter(e => {
+        if (app.btcFilter === "IMPACTED") return e.chart_impacted;
+        if (app.btcFilter === "CONFIRMED") return e.newsroom_count >= 2;
+        return true;
+      }).slice(0, 24);
+      const hitCnt = all.filter(e => e.chart_impacted).length;
+      document.getElementById("btcNewsSub").textContent = `${all.length} Bitcoin & Macro stories · ${hitCnt} pinned as candle shocks`;
+      renderNewsCards("btcNewsGrid", list);
+    }
+
+    function renderAltNewsSection() {
+      const all = Array.from(app.altNews.values()).sort((a, b) => b.timestamp - a.timestamp);
+      const list = all.filter(e => app.altFilter === "ALL" || e.coin === app.altFilter).slice(0, 24);
+      document.getElementById("altNewsSub").textContent = `${all.length} Altcoin stories across ETH, SOL, XRP, BNB & DOGE`;
+      renderNewsCards("altNewsGrid", list);
+    }
+
+    function renderOnChainSection() {
+      document.getElementById("ocHeight").textContent = app.onchain.height > 0 ? "#" + app.onchain.height.toLocaleString() : "--";
+      document.getElementById("ocFee").textContent = app.onchain.fastFee > 0 ? `${app.onchain.fastFee} sat/vB` : "-- sat/vB";
+      document.getElementById("ocFeeSub").textContent = `30m: ${app.onchain.halfFee} · 1h: ${app.onchain.hourFee} sat/vB`;
+      document.getElementById("ocBacklog").textContent = app.onchain.txCount > 0 ? app.onchain.txCount.toLocaleString() + " TXs" : "-- TXs";
+      document.getElementById("ocVsize").textContent = `Size: ${app.onchain.vsizeMb.toFixed(1)} vMB`;
+
+      const whales = Array.from(app.onchain.whales.values()).sort((a, b) => b.timestamp - a.timestamp).slice(0, 20);
+      document.getElementById("ocWhaleCnt").textContent = String(whales.length + app.liqTape.length);
+
+      const wBox = document.getElementById("whaleList");
+      if (whales.length) {
+        wBox.innerHTML = whales.map(w => `
+          <div class="oc-row">
+            <div>
+              <span class="oc-tag">${esc(w.tag)}</span>
+              <strong style="margin-left:6px;color:#f8fafc;">${w.btc.toFixed(1)} BTC</strong>
+              <span style="color:#94a3b8;margin-left:5px;">(~$${Math.round(w.usd).toLocaleString()})</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="color:#64748b;">${timeAgo(w.timestamp)}</span>
+              <a class="elink" href="${esc(w.url)}" target="_blank" rel="noopener">TX →</a>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const lBox = document.getElementById("liqList");
+      if (app.liqTape.length) {
+        lBox.innerHTML = app.liqTape.slice(0, 24).map(r => `
+          <div class="oc-row">
+            <div>
+              <span class="oc-tag ${r.isLong ? "liq-l" : "liq-s"}">${esc(r.label)}</span>
+              <span style="color:#94a3b8;margin-left:6px;">${esc(r.time)}</span>
+            </div>
+            <strong style="color:${r.isLong ? "var(--down)" : "var(--up)"};">${esc(r.amt)}</strong>
+          </div>
+        `).join("");
+      }
+    }
+
+    function renderCoinStrip() {
+      document.getElementById("coinStrip").innerHTML = COINS.map(c => {
+        const w = app.watch[c];
+        const dec = w.price > 0 && w.price < 10 ? 4 : 2;
+        const px = w.price > 0 ? "$" + w.price.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : "$--";
+        return `
+          <div class="ccard ${app.activeCoin === c ? "active" : ""}" data-coin="${c}">
+            <div class="ctop">
+              <span class="csym">${c}</span>
+              <span class="${w.chg24 >= 0 ? "up" : "dn"}" style="font-size:11px;">${w.chg24 >= 0 ? "+" : ""}${w.chg24.toFixed(2)}%</span>
+            </div>
+            <div class="cpx">${px}</div>
+            <div class="cmeta">
+              <span>β ${w.beta.toFixed(2)}</span>
+              <span class="${w.alpha24 >= 0 ? "up" : "dn"}">${c === "BTC" ? "BENCHMARK" : "α " + (w.alpha24 >= 0 ? "+" : "") + w.alpha24.toFixed(1) + "%"}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setStatus() {
+      const a = Array.from(app.feeds);
+      document.getElementById("statusTxt").textContent = a.length ? "LIVE WS: " + a.join(" · ") : "Syncing multi-exchange feeds...";
+    }
+
+    async function refreshAllMarketData() {
+      await Promise.allSettled([
+        loadBinanceExactBtc(app.tfMin),
+        loadCoinbaseExactBtc(app.tfMin),
+        loadOtherExchangesBtc(app.tfMin),
+        ...COINS.filter(c => c !== "BTC").map(c => fetchAltCandles(c, app.tfMin)),
+      ]);
+      updateBetasAndRegime();
+      renderActiveChart();
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE EVENT LISTENERS
+    // =========================================================================
+    document.getElementById("venueTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".vtab-btn");
+      if (!btn) return;
+      document.querySelectorAll(".vtab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      app.activeTab = btn.dataset.tab;
+      app.activeCoin = "BTC";
+      app.highlightedLiqLine = null;
+      renderCoinStrip();
+      updateBetasAndRegime();
+      renderActiveChart();
+    });
+
+    document.getElementById("cvdScaleBtn").addEventListener("click", (e) => {
+      app.cvdDualScale = !app.cvdDualScale;
+      e.currentTarget.textContent = app.cvdDualScale ? "Dual Scale" : "Same BTC Scale";
+      e.currentTarget.classList.toggle("active", app.cvdDualScale);
+      renderQuantPanels1to5();
+    });
+
+    document.getElementById("liqLadderBox").addEventListener("click", (e) => {
+      const row = e.target.closest(".liq-lvl-row");
+      if (!row) return;
+      const px = +row.dataset.liqpx;
+      if (px > 0) {
+        app.highlightedLiqLine = { price: px, title: row.dataset.liqside || "LIQ POOL" };
+        app.activeCoin = "BTC";
+        updateReferenceLevels(getActiveBtcBars());
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("coinStrip").addEventListener("click", (e) => {
+      const card = e.target.closest(".ccard");
+      if (!card) return;
+      app.activeCoin = card.dataset.coin;
+      app.selectedPinId = null;
+      renderCoinStrip();
+      renderActiveChart();
+    });
+
+    document.getElementById("tfGroup").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".tf-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      app.tfMin = parseInt(btn.dataset.tf, 10);
+      await refreshAllMarketData();
+    });
+
+    document.getElementById("nocList").addEventListener("click", (e) => {
+      const item = e.target.closest(".noc-item");
+      if (!item) return;
+      const ev = app.activePins.find(p => p.id === item.dataset.pin);
+      if (ev) focusImpactEvent(ev);
+    });
+
+    document.getElementById("btcChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip"); if (!btn) return;
+      document.querySelectorAll("#btcChips .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active"); app.btcFilter = btn.dataset.f; renderBtcNewsSection();
+    });
+
+    document.getElementById("altChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip"); if (!btn) return;
+      document.querySelectorAll("#altChips .chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active"); app.altFilter = btn.dataset.c; renderAltNewsSection();
+    });
+
+    document.body.addEventListener("click", (e) => {
+      const jb = e.target.closest(".jump-btn");
+      if (!jb) return;
+      const ev = jb.dataset.sec === "BTC_NEWS" ? app.btcNews.get(jb.dataset.jump) : app.altNews.get(jb.dataset.jump);
+      if (!ev) return;
+      focusImpactEvent(ev);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      refreshAllMarketData();
+      loadAllNews();
+      loadOnChainMetrics();
+    });
+
+    // Boot Sequence
+    initMainChart();
+    renderCoinStrip();
+    refreshAllMarketData().then(() => {
+      syncSnapshotFallback();
+      loadOnChainMetrics();
+      loadAllNews();
+    });
+    connectBinanceSockets();
+    connectCoinbaseSocket();
+    connectBybitSockets();
+    connectExtraVenueSockets();
+    connectAuxStreams();
+
+    setInterval(() => {
+      renderHeaderPrice();
+      renderCoinStrip();
+      renderQuantPanels1to5();
+    }, 2000);
+    setInterval(refreshAllMarketData, 60000);
+    setInterval(loadAllNews, 60000);
+    setInterval(loadOnChainMetrics, 45000);
+  </script>
+</body>
+</html>
